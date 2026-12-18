@@ -8,7 +8,7 @@ import { ApplicationEntity } from '../application/entities/application.entity.js
 import { EnvironmentEntity } from '../environment/entities/environment.entity.js';
 import { ProjectEntity } from '../project/entities/project.entity.js';
 import { TeamEntity } from '../team/entities/team.entity.js';
-
+import { MetricModule } from '../metric/metric.module.js';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -19,6 +19,7 @@ import { TeamEntity } from '../team/entities/team.entity.js';
       ProjectEntity,
       TeamEntity,
     ]),
+    MetricModule,
   ],
   controllers: [ServerController],
   providers: [ServerService],

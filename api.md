@@ -101,6 +101,8 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `GET /alerts` | all | 200 | List alerts |
 | `PATCH /alerts/:id/acknowledge` | ADMIN, DEVOPS | 200 | Acknowledge an active alert |
 | `PATCH /alerts/:id/resolve` | ADMIN, DEVOPS | 200 | Resolve an alert |
+| `POST /servers` | ADMIN, DEVOPS | 201 | Create a server |
+| `PATCH /servers/:id` | ADMIN, DEVOPS | 200 | Edit a server |
 
 Not defined yet (the frontend pages exist but are empty): projects, applications, alert thresholds (`AlertRule`), users and roles, teams, environments, server create and edit.
 
@@ -225,6 +227,23 @@ The name says "average", but it returns a series over time, because the dashboar
 - Both return the updated alert. `404` when unknown id, `403` for `VIEWER`.
 
 ---
+### 5.8 `POST /servers`
+
+Request body:
+
+```json
+{
+  "name": "web-prod-03",
+  "provider": "OVH",
+  "region": "eu-west-gra",
+  "cpu": 4,
+  "ram": 16,
+  "storage": 100,
+  "ip": "203.0.113.20",
+  "status": "running",
+  "projectId": 1
+}
+
 
 ## 6. Shared values (must be identical in frontend and backend)
 

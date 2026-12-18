@@ -3,9 +3,12 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { ServerModule } from './server/server.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MetricModule } from './metric/metric.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -19,8 +22,9 @@ import { ServerModule } from './server/server.module.js';
         synchronize: true,
       }),
     }),
-     AuthModule,
-     ServerModule,
+    AuthModule,
+    ServerModule,
+    MetricModule,
   ],
 })
 export class AppModule {}
