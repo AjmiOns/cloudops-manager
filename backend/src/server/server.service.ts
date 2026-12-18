@@ -32,6 +32,14 @@ export class ServerService {
     }
     return this.buildView(server);
   }
+  
+  async remove(id: number) {
+    const server = await this.serverRepo.findOne({ where: { id } });
+    if (!server) {
+        throw new NotFoundException(`Le serveur ${id} n'existe pas.`);
+    }
+    await this.serverRepo.delete({ id });
+    }
 
   private async buildView(server: ServerEntity) {
     const applications = await this.applicationRepo.find({
