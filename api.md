@@ -248,3 +248,49 @@ Source in the frontend: `frontend/lib/types.js`.
 3. **`metricType` values** of `AlertRule` are not defined yet (needed for the thresholds page).
 4. **Language of error messages**: the mock returns French messages, class-validator returns English. The frontend displays them as received.
 5. **TypeScript**: the frontend is JavaScript, the subject requires TypeScript. To discuss with the frontend author.
+
+## Approved values (the cahier de charge has priority over the frontend)
+
+These values are decided. Backend and frontend must keep them identical.
+
+| Field | Allowed values | Source |
+|---|---|---|
+| `Application.status` | `running`, `stopped`, `maintenance`, `error` | The cahier gives no values. These are the same four as for servers, and `BadgeStatut` already handles them. |
+| `AlertRule.metricType` | `cpu`, `ram` | Cahier: "mesures CPU/RAM", threshold example "CPU > 90 %". `isUp` is not a number, so it has no threshold. |
+| `Environment.type` | `dev`, `staging`, `prod` | Cahier. |
+
+### `environment` is not a field of `Server`
+
+In the cahier de charge, the environment belongs to the **application**, not to the server. So:
+
+- The API does **not** return `environment` on a server.
+- Each application carries its own `environment` (`dev`, `staging` or `prod`).
+- A server response includes its `applications`, so the frontend can read their environments.
+- A server may have no application yet. In that case it has no environment.
+- A server may host applications from different environments. This is allowed, and the frontend must handle it.
+
+Example (server response):
+
+```json
+{
+  "id": 1,
+  "name": "web-01",
+  "status": "running",
+  "applications": [
+    { "id": 1, "name": "shop", "status": "running", "environment": "prod" },
+    { "id": 2, "name": "shop-test", "status": "stopped", "environment": "staging" }
+  ]
+}
+```
+
+## Frontend changes needed
+
+Her mock data gives every server one `environment`. The backend does not, so these places must change:
+
+1. **Dashboard server filter** (uses `s.environment`): keep a server if at least one of its applications has the selected environment.
+2. **Dashboard alert filter** (uses `a.server.environment`): same rule, applied to the applications of the alert's server.
+3. **Any badge or label that shows a server's environment:** show the environments of its applications instead, or remove it from the server.
+4. **A server with no application:** show it only when no environment filter is selected.
+5. **Mock data:** remove `environment` from servers and put it on each application.
+
+`Application.status` and `AlertRule.metricType` need no frontend change.
