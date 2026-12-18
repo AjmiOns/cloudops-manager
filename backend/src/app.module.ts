@@ -20,7 +20,6 @@ import { ServerModule } from './server/server.module.js';
       }),
     }),
      AuthModule,
-     AuthModule,
      ServerModule,
   ],
 })
