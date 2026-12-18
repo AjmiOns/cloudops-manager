@@ -19,6 +19,6 @@ export class ApplicationEntity {
   @ManyToOne((type) => EnvironmentEntity, (e) => e.id)
   environment: EnvironmentEntity;
 
-  @ManyToOne((type) => ServerEntity, (e) => e.id)
+  @ManyToOne((type) => ServerEntity, (e) => e.id, { onDelete: 'CASCADE' })
   server: ServerEntity;
 }

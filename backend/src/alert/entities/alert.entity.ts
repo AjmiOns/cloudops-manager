@@ -24,6 +24,6 @@ export class AlertEntity {
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne((type) => AlertRuleEntity, (e) => e.id)
+  @ManyToOne((type) => AlertRuleEntity, (e) => e.id, { onDelete: 'CASCADE' })
   rule: AlertRuleEntity;
 }
