@@ -1,0 +1,250 @@
+# api.md — CloudOps Manager
+
+Shared contract between the **frontend** (Next.js, `frontend/`) and the **backend** (NestJS, `backend/`).
+Keep this file at the root of the repository and always named `api.md`. If an endpoint or a field changes, update this file in the same pull request.
+
+Source of the contract: the frontend code (`frontend/lib/api.js`, `frontend/lib/types.js`, `frontend/scripts/mock-api.mjs`).
+
+---
+
+## 1. Project structure
+
+```
+cloudops-manager/
+├── README.md          frontend documentation (written by the frontend author)
+├── api.md             this file: API contract and structure
+├── frontend/          Next.js App Router
+└── backend/           NestJS + TypeORM + PostgreSQL
+```
+
+### Frontend (existing)
+
+```
+frontend/
+├── app/
+│   ├── (auth)/        login, inscription
+│   └── (console)/     alertes, applications, monitoring, profil, projets, serveurs, seuils, utilisateurs
+├── actions/           Server Actions: auth.js, alertes.js, serveurs.js
+├── components/        shell, charts, badges, forms
+├── lib/               api.js, auth.js, jwt.js, roles.js, types.js, format.js, navigation.js
+├── proxy.js           route protection
+└── scripts/           mock-api.mjs (local fake API, to remove when the real API runs)
+```
+
+### Backend (planned, mirrors `code-en-classe/nest`)
+
+```
+backend/
+└── src/
+    ├── <feature>/
+    │   ├── <feature>.module.ts
+    │   ├── <feature>.controller.ts
+    │   ├── <feature>.service.ts
+    │   ├── entities/<name>.entity.ts
+    │   └── DTO/add<Name>.dto.ts
+    ├── auth/          signup, signin, JWT strategy, guards
+    ├── generics/      enums (for example the role enum)
+    └── main.ts        global ValidationPipe, listens on port 3001
+```
+
+Features to create: `auth`, `user`, `team`, `project`, `environment`, `server`, `application`, `metric`, `alert-rule`, `alert`.
+
+---
+
+## 2. General rules
+
+| Item | Value |
+|---|---|
+| Base URL | `http://localhost:3001` (frontend variable `API_URL`) |
+| Format | JSON |
+| Authentication | `Authorization: Bearer <access_token>` |
+| Public endpoints | `POST /auth/signup`, `POST /auth/signin` only |
+| Lists | plain JSON arrays (no pagination, no wrapper object) |
+| Dates | ISO 8601 strings, for example `2026-12-18T10:30:00.000Z` |
+| Errors | NestJS format: `{ "statusCode": 400, "message": "...", "error": "Bad Request" }` |
+
+`message` can be a string or an array of strings (class-validator).
+
+Status codes used by the frontend: `200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`.
+
+---
+
+## 3. Roles
+
+Values: `ADMIN`, `DEVOPS`, `VIEWER`. Each role includes the rights of the one before it.
+
+| Capability | ADMIN | DEVOPS | VIEWER |
+|---|:-:|:-:|:-:|
+| View dashboard, servers, monitoring, alerts | yes | yes | yes |
+| Create, edit, delete servers | yes | yes | no |
+| Acknowledge and resolve alerts | yes | yes | no |
+| Configure alert thresholds | yes | yes | no |
+| Manage applications | yes | yes | no |
+| Manage projects, teams, environments | yes | no | no |
+| Manage users and roles | yes | no | no |
+
+The backend enforces roles with guards. Hiding a button in the frontend is not security.
+
+---
+
+## 4. Endpoints
+
+| Method and path | Roles | Success | Description |
+|---|---|---|---|
+| `POST /auth/signup` | public | 201 | Create an account |
+| `POST /auth/signin` | public | 200 | Return the access token |
+| `GET /servers` | all | 200 | List servers |
+| `GET /servers/:id` | all | 200 | One server |
+| `GET /servers/:id/metrics?range=1h\|6h\|24h` | all | 200 | Metric history of a server |
+| `DELETE /servers/:id` | ADMIN, DEVOPS | 204 | Delete a server |
+| `GET /metrics/average?range=&environment=` | all | 200 | Fleet average, as a series |
+| `GET /alerts` | all | 200 | List alerts |
+| `PATCH /alerts/:id/acknowledge` | ADMIN, DEVOPS | 200 | Acknowledge an active alert |
+| `PATCH /alerts/:id/resolve` | ADMIN, DEVOPS | 200 | Resolve an alert |
+
+Not defined yet (the frontend pages exist but are empty): projects, applications, alert thresholds (`AlertRule`), users and roles, teams, environments, server create and edit.
+
+---
+
+## 5. Details
+
+### 5.1 `POST /auth/signup`
+
+Request body:
+
+```json
+{ "email": "user@example.com", "fullName": "Jane Doe", "password": "Secret123!" }
+```
+
+Validation: `fullName` at least 2 characters, `email` a valid email, `password` at least 8 characters.
+
+Response `201`: the user without the password.
+
+```json
+{ "id": 4, "email": "user@example.com", "fullName": "Jane Doe", "role": "VIEWER" }
+```
+
+Errors: `400` validation, `409` email already used.
+The signup does not return a token. The user signs in afterwards.
+
+### 5.2 `POST /auth/signin`
+
+Request body:
+
+```json
+{ "email": "user@example.com", "password": "Secret123!" }
+```
+
+Response `200`:
+
+```json
+{ "access_token": "<jwt>" }
+```
+
+The token payload must contain: `id`, `email`, `fullName`, `role`, `exp`. The frontend session lasts 7 days.
+Error: `401` wrong email or password.
+
+### 5.3 Server object (`GET /servers`, `GET /servers/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "web-prod-01",
+  "provider": "OVH",
+  "region": "eu-west-gra",
+  "cpu": 4,
+  "ram": 8,
+  "storage": 80,
+  "ip": "203.0.113.10",
+  "status": "running",
+  "environment": "prod",
+  "uptime": 99.98,
+  "project": { "id": 1, "name": "Site e-commerce" },
+  "apps": { "total": 3, "running": 3 },
+  "lastMetric": {
+    "cpuUsage": 42,
+    "ramUsage": 58,
+    "isUp": true,
+    "timestamp": "2026-12-18T10:30:00.000Z"
+  }
+}
+```
+
+- Stored fields: `id`, `name`, `provider`, `region`, `cpu`, `ram`, `storage`, `ip`, `status`.
+- Computed fields: `environment`, `uptime`, `project`, `apps`, `lastMetric`.
+- `status` values: `running`, `stopped`, `maintenance`, `error`.
+- `cpu` is the number of vCPU, `ram` and `storage` are in GB.
+- `cpuUsage` and `ramUsage` are percentages from 0 to 100.
+- `404` when the id does not exist. `DELETE` returns `403` when the role is `VIEWER`.
+
+### 5.4 `GET /servers/:id/metrics?range=1h|6h|24h`
+
+Array of metrics, oldest first:
+
+```json
+[
+  { "id": 1, "cpuUsage": 42.3, "ramUsage": 58.1, "isUp": true, "timestamp": "2026-12-18T09:31:00.000Z" }
+]
+```
+
+| `range` | Points | Step |
+|---|---|---|
+| `1h` | 60 | 1 minute |
+| `6h` | 72 | 5 minutes |
+| `24h` | 96 | 15 minutes |
+
+Default when `range` is missing: `1h`.
+
+### 5.5 `GET /metrics/average?range=&environment=`
+
+Same shape as 5.4 (array of `{ id, cpuUsage, ramUsage, isUp, timestamp }`), but each point is the **average of all servers** at that moment.
+`environment` is optional: `dev`, `staging` or `prod`. Without it, all servers are used.
+The name says "average", but it returns a series over time, because the dashboard draws a chart.
+
+### 5.6 Alert object (`GET /alerts`)
+
+```json
+{
+  "id": 1,
+  "severity": "critical",
+  "status": "active",
+  "message": "CPU above 90% for 5 minutes",
+  "createdAt": "2026-12-18T10:28:00.000Z",
+  "server": { "id": 5, "name": "db-prod-01", "environment": "prod" }
+}
+```
+
+- `severity` values: `info`, `warning`, `critical`.
+- `status` values: `active`, `acknowledged`, `resolved`.
+- `server` is reached through `AlertRule` (an `Alert` has no direct link to a server).
+
+### 5.7 Alert actions
+
+- `PATCH /alerts/:id/acknowledge`: allowed only when `status` is `active`, otherwise `409`. Result: `status = acknowledged`.
+- `PATCH /alerts/:id/resolve`: allowed when `status` is not `resolved`, otherwise `409`. Result: `status = resolved`.
+- Both return the updated alert. `404` when unknown id, `403` for `VIEWER`.
+
+---
+
+## 6. Shared values (must be identical in frontend and backend)
+
+| Name | Values |
+|---|---|
+| Role | `ADMIN`, `DEVOPS`, `VIEWER` |
+| Environment type | `dev`, `staging`, `prod` |
+| Server status | `running`, `stopped`, `maintenance`, `error` |
+| Alert severity | `info`, `warning`, `critical` |
+| Alert status | `active`, `acknowledged`, `resolved` |
+| Usage levels (frontend colors) | below 70% normal, from 70% warning, from 90% critical |
+
+Source in the frontend: `frontend/lib/types.js`.
+
+---
+
+## 7. Open points to agree on
+
+1. **`server.environment`**: in the class diagram, `Environment` is linked to `Project` and `Application`, not to `Server`. The backend must derive it (for example from the server's applications or project). To decide.
+2. **First user role**: the project rules say the first registered user is `ADMIN` and the next ones `VIEWER`. The frontend mock makes everyone `VIEWER`.
+3. **`metricType` values** of `AlertRule` are not defined yet (needed for the thresholds page).
+4. **Language of error messages**: the mock returns French messages, class-validator returns English. The frontend displays them as received.
+5. **TypeScript**: the frontend is JavaScript, the subject requires TypeScript. To discuss with the frontend author.
