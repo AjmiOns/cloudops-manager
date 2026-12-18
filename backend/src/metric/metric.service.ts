@@ -5,6 +5,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { MetricEntity } from './entities/metric.entity.js';
 import { ServerEntity } from '../server/entities/server.entity.js';
 import { ApplicationEntity } from '../application/entities/application.entity.js';
+import { AlertService } from '../alert/alert.service.js';
 
 const RANGE_SPEC: { [key: string]: { points: number; stepMinutes: number } } = {
   '1h': { points: 60, stepMinutes: 1 },
@@ -19,6 +20,7 @@ export class MetricService {
     @InjectRepository(ServerEntity) private serverRepo: Repository<ServerEntity>,
     @InjectRepository(ApplicationEntity)
     private applicationRepo: Repository<ApplicationEntity>,
+    private alertService: AlertService,
   ) {}
 
   async findByServer(serverId: number, range: string) {
@@ -84,7 +86,10 @@ export class MetricService {
         server,
       });
     });
-    await this.metricRepo.save(metrics);
+    const savedMetrics = await this.metricRepo.save(metrics);
+    for (const metric of savedMetrics) {
+      await this.alertService.evaluateMetric(metric);
+    }
   }
 
   private buildBuckets(

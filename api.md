@@ -212,7 +212,7 @@ The name says "average", but it returns a series over time, because the dashboar
   "status": "active",
   "message": "CPU above 90% for 5 minutes",
   "createdAt": "2026-12-18T10:28:00.000Z",
-  "server": { "id": 5, "name": "db-prod-01", "environment": "prod" }
+  "server": { "id": 5, "name": "db-prod-01"}
 }
 ```
 
