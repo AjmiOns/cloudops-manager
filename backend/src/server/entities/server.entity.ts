@@ -30,6 +30,6 @@ export class ServerEntity {
   @Column()
   status: string;
 
-  @ManyToOne((type) => ProjectEntity, (e) => e.id)
+  @ManyToOne((type) => ProjectEntity, (e) => e.id, { onDelete: 'SET NULL' })
   project: ProjectEntity;
 }

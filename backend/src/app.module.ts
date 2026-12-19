@@ -5,6 +5,12 @@ import { AuthModule } from './auth/auth.module.js';
 import { ServerModule } from './server/server.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MetricModule } from './metric/metric.module.js';
+import { ApplicationModule } from './application/application.module.js';
+import { EnvironmentModule } from './environment/environment.module.js';
+import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
+import { ProjectModule } from './project/project.module.js';
+import { TeamModule } from './team/team.module.js';
+import { UserModule } from './user/user.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -25,6 +31,12 @@ import { MetricModule } from './metric/metric.module.js';
     AuthModule,
     ServerModule,
     MetricModule,
+    ApplicationModule,
+    EnvironmentModule,
+    AlertRuleModule,
+    ProjectModule,
+    TeamModule,
+    UserModule,
   ],
 })
 export class AppModule {}

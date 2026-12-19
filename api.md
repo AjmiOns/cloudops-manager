@@ -103,8 +103,35 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `PATCH /alerts/:id/resolve` | ADMIN, DEVOPS | 200 | Resolve an alert |
 | `POST /servers` | ADMIN, DEVOPS | 201 | Create a server |
 | `PATCH /servers/:id` | ADMIN, DEVOPS | 200 | Edit a server |
-
-Not defined yet (the frontend pages exist but are empty): projects, applications, alert thresholds (`AlertRule`), users and roles, teams, environments, server create and edit.
+| `GET /applications` | all | 200 | List applications |
+| `GET /applications/:id` | all | 200 | One application |
+| `POST /applications` | ADMIN, DEVOPS | 201 | Create an application |
+| `PATCH /applications/:id` | ADMIN, DEVOPS | 200 | Edit an application |
+| `DELETE /applications/:id` | ADMIN, DEVOPS | 204 | Delete an application |
+| `GET /environments` | all | 200 | List environments |
+| `GET /environments/:id` | all | 200 | One environment |
+| `POST /environments` | ADMIN | 201 | Create an environment |
+| `PATCH /environments/:id` | ADMIN | 200 | Edit an environment |
+| `DELETE /environments/:id` | ADMIN | 204 | Delete an environment (`?force=true` to delete its applications too) |
+| `GET /alert-rules` | ADMIN, DEVOPS | 200 | List alert rules |
+| `GET /alert-rules/:id` | ADMIN, DEVOPS | 200 | One alert rule |
+| `POST /alert-rules` | ADMIN, DEVOPS | 201 | Create an alert rule |
+| `PATCH /alert-rules/:id` | ADMIN, DEVOPS | 200 | Edit an alert rule |
+| `DELETE /alert-rules/:id` | ADMIN, DEVOPS | 204 | Delete an alert rule (`?force=true` to delete its alerts too) |
+| `GET /projects` | all | 200 | List projects |
+| `GET /projects/:id` | all | 200 | One project |
+| `POST /projects` | ADMIN | 201 | Create a project |
+| `PATCH /projects/:id` | ADMIN | 200 | Edit a project |
+| `DELETE /projects/:id` | ADMIN | 204 | Delete a project (`?force=true` to delete the applications inside its environments too) |
+| `GET /teams` | all | 200 | List teams |
+| `GET /teams/:id` | all | 200 | One team |
+| `POST /teams` | ADMIN | 201 | Create a team |
+| `PATCH /teams/:id` | ADMIN | 200 | Edit a team (`memberIds` replaces the members when present) |
+| `DELETE /teams/:id` | ADMIN | 204 | Delete a team (its projects are detached) |
+| `GET /users` | ADMIN | 200 | List users |
+| `GET /users/:id` | ADMIN | 200 | One user |
+| `PATCH /users/:id` | ADMIN | 200 | Change a user's role |
+| `DELETE /users/:id` | ADMIN | 204 | Delete a user (removes them from their teams) |
 
 ---
 
@@ -243,6 +270,336 @@ Request body:
   "status": "running",
   "projectId": 1
 }
+```
+
+Validation: `name`, `provider`, `region`, `ip` non-empty strings; `cpu`, `ram`, `storage` positive integers; `status` one of `running`, `stopped`, `maintenance`, `error`; `projectId` optional positive integer.
+
+Response `201`: the server view (§5.3), with `applications: []` and no `lastMetric` yet.
+Errors: `400` validation, `401` no token, `403` not ADMIN/DEVOPS, `404` project id unknown.
+
+### 5.9 `PATCH /servers/:id`
+
+Request body: same fields, all optional:
+
+```json
+{ "status": "maintenance" }
+```
+
+Response `200`: the updated server view.
+Errors: `400`, `401`, `403`, `404` (server id or project id unknown).
+
+
+### 5.10 Application object (`GET /applications`, `GET /applications/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "shop",
+  "version": "1.0.0",
+  "status": "running",
+  "environment": { "id": 1, "name": "Production EU", "type": "prod" },
+  "server": { "id": 2, "name": "web-01" }
+}
+```
+
+- `status` values: `running`, `stopped`, `maintenance`, `error` (approved values).
+- `environment.type` values: `dev`, `staging`, `prod`.
+- `404` when the id does not exist. `DELETE` returns `403` when the role is `VIEWER`.
+
+### 5.11 `POST /applications`
+
+Request body:
+
+```json
+{
+  "name": "shop",
+  "version": "1.0.0",
+  "status": "running",
+  "environmentId": 1,
+  "serverId": 2
+}
+```
+
+Validation: `name` and `version` non-empty strings; `status` one of `running`, `stopped`, `maintenance`, `error`; `environmentId` and `serverId` positive integers.
+
+Response `201`: the application view (§5.10).
+Errors: `400` validation, `401` no token, `403` not ADMIN/DEVOPS, `404` environment id or server id unknown.
+
+### 5.12 `PATCH /applications/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "version": "1.0.1", "status": "maintenance" }
+```
+
+Response `200`: the updated application view.
+Errors: `400`, `401`, `403`, `404` (application id, environment id or server id unknown).
+
+### 5.13 Environment object (`GET /environments`, `GET /environments/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Production EU",
+  "type": "prod",
+  "project": { "id": 1, "name": "Site e-commerce" }
+}
+```
+
+- `type` values: `dev`, `staging`, `prod` (approved values).
+- `project` is `null` when the environment is not attached to a project.
+- `404` when the id does not exist. `DELETE` returns `403` for VIEWER and DEVOPS (ADMIN only).
+
+### 5.14 `POST /environments`
+
+Request body:
+
+```json
+{
+  "name": "Production EU",
+  "type": "prod",
+  "projectId": 1
+}
+```
+
+Validation: `name` non-empty string; `type` one of `dev`, `staging`, `prod`; `projectId` optional positive integer.
+
+Response `201`: the environment view (§5.13).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` project id unknown.
+
+### 5.15 `PATCH /environments/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "type": "staging" }
+```
+
+Response `200`: the updated environment view.
+Errors: `400`, `401`, `403`, `404` (environment id or project id unknown).
+
+### 5.16 `DELETE /environments/:id`
+
+Without `?force=true`:
+
+- unknown id → `404`
+- environment has applications → `409` `{"message":"Cet environnement contient 2 application(s). Utilisez ?force=true pour les supprimer aussi.","error":"Conflict","statusCode":409}` — nothing is deleted
+- no applications → `204`, environment deleted
+
+With `?force=true`:
+
+- unknown id → `404`
+- applications deleted first, then the environment → `204`
+
+The FK `Application.environment` is **not** a cascade — the explicit `force` flag is the confirmation step.
+
+### 5.18 AlertRule object (`GET /alert-rules`, `GET /alert-rules/:id`)
+
+```json
+{
+  "id": 1,
+  "metricType": "cpu",
+  "threshold": 90,
+  "severity": "critical",
+  "server": { "id": 3, "name": "db-prod-01" }
+}
+```
+
+- `metricType` values: `cpu`, `ram` (approved values).
+- `threshold` is a percentage, 0–100. A metric whose `cpuUsage` or `ramUsage` is **above** the threshold creates an `Alert` (see §5.6).
+- `severity` values: `info`, `warning`, `critical`.
+- `404` when the id does not exist. `DELETE` returns `403` for `VIEWER` (only ADMIN and DEVOPS manage thresholds).
+
+### 5.19 `POST /alert-rules`
+
+Request body:
+
+```json
+{
+  "metricType": "cpu",
+  "threshold": 90,
+  "severity": "critical",
+  "serverId": 3
+}
+```
+
+Validation: `metricType` one of `cpu`, `ram`; `threshold` number 0–100; `severity` one of `info`, `warning`, `critical`; `serverId` positive integer.
+
+Response `201`: the alert-rule view (§5.18).
+Errors: `400` validation, `401` no token, `403` not ADMIN/DEVOPS, `404` server id unknown.
+
+### 5.20 `PATCH /alert-rules/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "threshold": 85 }
+```
+
+Response `200`: the updated alert-rule view.
+Errors: `400`, `401`, `403`, `404` (alert-rule id or server id unknown).
+
+### 5.21 `DELETE /alert-rules/:id`
+
+Without `?force=true`:
+
+- unknown id → `404`
+- rule has alerts → `409` naming the count, nothing deleted
+- rule has no alerts → `204`, rule deleted
+
+With `?force=true`:
+
+- unknown id → `404`
+- alerts deleted first, then the rule → `204`
+
+The FK `Alert.rule` remains a cascade at the database level — alerts disappear with the rule, but only after the `?force=true` confirmation step. Same pattern as `DELETE /environments/:id` (§5.16) and `DELETE /servers/:id` (§5.17).
+
+### 5.22 Project object (`GET /projects`, `GET /projects/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Site e-commerce",
+  "description": "Boutique en ligne",
+  "createdAt": "2026-12-18T10:30:00.000Z",
+  "team": { "id": 1, "name": "Plateforme" }
+}
+```
+
+- `team` is `null` when the project is not attached to a team.
+- `404` when the id does not exist. `DELETE` returns `403` for DEVOPS and VIEWER (ADMIN only).
+
+### 5.23 `POST /projects`
+
+Request body:
+
+```json
+{
+  "name": "Site e-commerce",
+  "description": "Boutique en ligne",
+  "teamId": 1
+}
+```
+
+Validation: `name` and `description` non-empty strings; `teamId` optional positive integer.
+
+Response `201`: the project view (§5.22).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` team id unknown.
+
+### 5.24 `PATCH /projects/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "description": "Nouvelle description" }
+```
+
+Response `200`: the updated project view.
+Errors: `400`, `401`, `403`, `404` (project id or team id unknown).
+
+### 5.25 `DELETE /projects/:id`
+
+A project owns its environments (composition). **Servers attached to the project are not deleted** — they become unassigned (`project: null`).
+
+Without `?force=true`:
+
+- unknown id → `404`
+- at least one application exists in the project's environments → `409`, message naming the counts: environments, applications, and how many servers will be detached — nothing is deleted
+- no application in the project's environments → `204`: the project's environments are deleted, servers are detached (`project: null`), then the project is deleted
+
+With `?force=true`:
+
+- unknown id → `404`
+- in one transaction: the applications in the project's environments are deleted, then the environments, then the project → `204`
+- servers attached to the project become unassigned (`project: null`); their metrics, alert rules and alerts are untouched
+
+The FK `Server.project` is `SET NULL` (the server survives the project); `Environment.project` remains a cascade, but the service deletes the environments explicitly inside the transaction — the confirmation step is the `?force=true` flag. Same pattern as `DELETE /environments/:id` (§5.16).
+
+### 5.26 Team object (`GET /teams`, `GET /teams/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Plateforme",
+  "members": [
+    { "id": 1, "email": "admin@test.com", "fullName": "Admin Test", "role": "ADMIN" }
+  ]
+}
+```
+
+- `members` is `[]` when the team has no member.
+- The member objects carry `id`, `email`, `fullName`, `role` only — **never `password`**.
+- `404` when the id does not exist. `DELETE` returns `403` for DEVOPS and VIEWER (ADMIN only).
+
+### 5.27 `POST /teams`
+
+Request body:
+
+```json
+{
+  "name": "Plateforme",
+  "memberIds": [1, 2]
+}
+```
+
+Validation: `name` non-empty string; `memberIds` optional array of positive integers (each a user id). `memberIds` omitted → team created with no member.
+
+Response `201`: the team view (§5.26).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` unknown user id.
+
+### 5.28 `PATCH /teams/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "name": "Infra", "memberIds": [1] }
+```
+
+- When `memberIds` is present it **replaces** the member list (`[]` clears it); absent → members unchanged.
+
+Response `200`: the updated team view.
+Errors: `400`, `401`, `403`, `404` (team id or user id unknown).
+
+### 5.29 `DELETE /teams/:id`
+
+- unknown id → `404`
+- → `204`. Membership links (`team_members_users`) are removed with the team; projects attached to the team are **not deleted** — `project.team` becomes `null` (FK `SET NULL`). Same rule as `DELETE /projects/:id` for servers (§5.25).
+
+### 5.30 User object (`GET /users`, `GET /users/:id`)
+
+```json
+{
+  "id": 1,
+  "email": "admin@test.com",
+  "fullName": "Admin Test",
+  "role": "ADMIN"
+}
+```
+
+- The user object never includes `password`.
+- Role values: `ADMIN`, `DEVOPS`, `VIEWER`.
+- `404` when the id does not exist. Both routes are ADMIN only (`403` for DEVOPS and VIEWER).
+
+### 5.31 `PATCH /users/:id`
+
+Request body:
+
+```json
+{ "role": "DEVOPS" }
+```
+
+Validation: `role` one of `ADMIN`, `DEVOPS`, `VIEWER`.
+
+Response `200`: the updated user view (§5.30).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` unknown user id, **`409` changing your own role** — `Vous ne pouvez pas modifier votre propre rôle.`
+
+### 5.32 `DELETE /users/:id`
+
+- unknown id → `404`
+- deleting your own account → **`409`** — `Vous ne pouvez pas supprimer votre propre compte.`
+- otherwise → `204`. The user's membership rows in `teams_members_users` are removed automatically with the user (junction cascade, same as when a team is deleted); the teams themselves stay.
+---
 
 
 ## 6. Shared values (must be identical in frontend and backend)
