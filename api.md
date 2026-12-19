@@ -103,9 +103,12 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `PATCH /alerts/:id/resolve` | ADMIN, DEVOPS | 200 | Resolve an alert |
 | `POST /servers` | ADMIN, DEVOPS | 201 | Create a server |
 | `PATCH /servers/:id` | ADMIN, DEVOPS | 200 | Edit a server |
-
-Not defined yet (the frontend pages exist but are empty): projects, applications, alert thresholds (`AlertRule`), users and roles, teams, environments, server create and edit.
-
+| `GET /applications` | all | 200 | List applications |
+| `GET /applications/:id` | all | 200 | One application |
+| `POST /applications` | ADMIN, DEVOPS | 201 | Create an application |
+| `PATCH /applications/:id` | ADMIN, DEVOPS | 200 | Edit an application |
+| `DELETE /applications/:id` | ADMIN, DEVOPS | 204 | Delete an application |
+Not defined yet (the frontend pages exist but are empty): projects, alert thresholds (AlertRule), users and roles, teams, environments.
 ---
 
 ## 5. Details
@@ -243,6 +246,71 @@ Request body:
   "status": "running",
   "projectId": 1
 }
+```
+
+Validation: `name`, `provider`, `region`, `ip` non-empty strings; `cpu`, `ram`, `storage` positive integers; `status` one of `running`, `stopped`, `maintenance`, `error`; `projectId` optional positive integer.
+
+Response `201`: the server view (§5.3), with `applications: []` and no `lastMetric` yet.
+Errors: `400` validation, `401` no token, `403` not ADMIN/DEVOPS, `404` project id unknown.
+
+### 5.9 `PATCH /servers/:id`
+
+Request body: same fields, all optional:
+
+```json
+{ "status": "maintenance" }
+```
+
+Response `200`: the updated server view.
+Errors: `400`, `401`, `403`, `404` (server id or project id unknown).
+
+
+### 5.10 Application object (`GET /applications`, `GET /applications/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "shop",
+  "version": "1.0.0",
+  "status": "running",
+  "environment": { "id": 1, "name": "Production EU", "type": "prod" },
+  "server": { "id": 2, "name": "web-01" }
+}
+```
+
+- `status` values: `running`, `stopped`, `maintenance`, `error` (approved values).
+- `environment.type` values: `dev`, `staging`, `prod`.
+- `404` when the id does not exist. `DELETE` returns `403` when the role is `VIEWER`.
+
+### 5.11 `POST /applications`
+
+Request body:
+
+```json
+{
+  "name": "shop",
+  "version": "1.0.0",
+  "status": "running",
+  "environmentId": 1,
+  "serverId": 2
+}
+```
+
+Validation: `name` and `version` non-empty strings; `status` one of `running`, `stopped`, `maintenance`, `error`; `environmentId` and `serverId` positive integers.
+
+Response `201`: the application view (§5.10).
+Errors: `400` validation, `401` no token, `403` not ADMIN/DEVOPS, `404` environment id or server id unknown.
+
+### 5.12 `PATCH /applications/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "version": "1.0.1", "status": "maintenance" }
+```
+
+Response `200`: the updated application view.
+Errors: `400`, `401`, `403`, `404` (application id, environment id or server id unknown).
 
 
 ## 6. Shared values (must be identical in frontend and backend)
