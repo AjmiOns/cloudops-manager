@@ -24,7 +24,7 @@ export class ServerController {
   constructor(
     private serverService: ServerService,
     private metricService: MetricService,
-  ) {}
+  ) { }
 
   @Get()
   async findAll() {
@@ -62,7 +62,10 @@ export class ServerController {
   @Delete(':id')
   @HttpCode(204)
   @UseGuards(JwtDevopsGuard)
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    await this.serverService.remove(id);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('force') force: string,
+  ) {
+    await this.serverService.remove(id, force === 'true');
   }
 }

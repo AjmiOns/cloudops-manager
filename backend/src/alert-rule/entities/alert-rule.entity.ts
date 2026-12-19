@@ -15,6 +15,6 @@ export class AlertRuleEntity {
   @Column()
   severity: string;
 
-  @ManyToOne((type) => ServerEntity, (e) => e.id, { onDelete: 'CASCADE' })
+  @ManyToOne((type) => ServerEntity, (e) => e.id)
   server: ServerEntity;
 }

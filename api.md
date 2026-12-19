@@ -109,6 +109,11 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `PATCH /applications/:id` | ADMIN, DEVOPS | 200 | Edit an application |
 | `DELETE /applications/:id` | ADMIN, DEVOPS | 204 | Delete an application |
 Not defined yet (the frontend pages exist but are empty): projects, alert thresholds (AlertRule), users and roles, teams, environments.
+| `GET /environments` | all | 200 | List environments |
+| `GET /environments/:id` | all | 200 | One environment |
+| `POST /environments` | ADMIN | 201 | Create an environment |
+| `PATCH /environments/:id` | ADMIN | 200 | Edit an environment |
+| `DELETE /environments/:id` | ADMIN | 204 | Delete an environment (`?force=true` to delete its applications too) |
 ---
 
 ## 5. Details
@@ -311,6 +316,66 @@ Request body: same fields, all optional.
 
 Response `200`: the updated application view.
 Errors: `400`, `401`, `403`, `404` (application id, environment id or server id unknown).
+
+### 5.13 Environment object (`GET /environments`, `GET /environments/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Production EU",
+  "type": "prod",
+  "project": { "id": 1, "name": "Site e-commerce" }
+}
+```
+
+- `type` values: `dev`, `staging`, `prod` (approved values).
+- `project` is `null` when the environment is not attached to a project.
+- `404` when the id does not exist. `DELETE` returns `403` for VIEWER and DEVOPS (ADMIN only).
+
+### 5.14 `POST /environments`
+
+Request body:
+
+```json
+{
+  "name": "Production EU",
+  "type": "prod",
+  "projectId": 1
+}
+```
+
+Validation: `name` non-empty string; `type` one of `dev`, `staging`, `prod`; `projectId` optional positive integer.
+
+Response `201`: the environment view (§5.13).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` project id unknown.
+
+### 5.15 `PATCH /environments/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "type": "staging" }
+```
+
+Response `200`: the updated environment view.
+Errors: `400`, `401`, `403`, `404` (environment id or project id unknown).
+
+### 5.16 `DELETE /environments/:id`
+
+Without `?force=true`:
+
+- unknown id → `404`
+- environment has applications → `409` `{"message":"Cet environnement contient 2 application(s). Utilisez ?force=true pour les supprimer aussi.","error":"Conflict","statusCode":409}` — nothing is deleted
+- no applications → `204`, environment deleted
+
+With `?force=true`:
+
+- unknown id → `404`
+- applications deleted first, then the environment → `204`
+
+The FK `Application.environment` is **not** a cascade — the explicit `force` flag is the confirmation step.
+
+---
 
 
 ## 6. Shared values (must be identical in frontend and backend)

@@ -9,6 +9,7 @@ import { EnvironmentEntity } from '../environment/entities/environment.entity.js
 import { ProjectEntity } from '../project/entities/project.entity.js';
 import { TeamEntity } from '../team/entities/team.entity.js';
 import { MetricModule } from '../metric/metric.module.js';
+import { AlertRuleEntity } from '../alert-rule/entities/alert-rule.entity.js';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -18,6 +19,7 @@ import { MetricModule } from '../metric/metric.module.js';
       EnvironmentEntity,
       ProjectEntity,
       TeamEntity,
+      AlertRuleEntity,
     ]),
     MetricModule,
   ],
