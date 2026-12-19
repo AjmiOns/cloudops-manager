@@ -118,7 +118,12 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `POST /alert-rules` | ADMIN, DEVOPS | 201 | Create an alert rule |
 | `PATCH /alert-rules/:id` | ADMIN, DEVOPS | 200 | Edit an alert rule |
 | `DELETE /alert-rules/:id` | ADMIN, DEVOPS | 204 | Delete an alert rule (`?force=true` to delete its alerts too) |
-Not defined yet (the frontend pages exist but are empty): projects, users and roles, teams.
+| `GET /projects` | all | 200 | List projects |
+| `GET /projects/:id` | all | 200 | One project |
+| `POST /projects` | ADMIN | 201 | Create a project |
+| `PATCH /projects/:id` | ADMIN | 200 | Edit a project |
+| `DELETE /projects/:id` | ADMIN | 204 | Delete a project (`?force=true` to delete the applications inside its environments too) |
+Not defined yet (the frontend pages exist but are empty): users and roles, teams.
 ---
 
 ## 5. Details
@@ -441,6 +446,66 @@ With `?force=true`:
 
 The FK `Alert.rule` remains a cascade at the database level — alerts disappear with the rule, but only after the `?force=true` confirmation step. Same pattern as `DELETE /environments/:id` (§5.16) and `DELETE /servers/:id` (§5.17).
 
+### 5.22 Project object (`GET /projects`, `GET /projects/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Site e-commerce",
+  "description": "Boutique en ligne",
+  "createdAt": "2026-12-18T10:30:00.000Z",
+  "team": { "id": 1, "name": "Plateforme" }
+}
+```
+
+- `team` is `null` when the project is not attached to a team.
+- `404` when the id does not exist. `DELETE` returns `403` for DEVOPS and VIEWER (ADMIN only).
+
+### 5.23 `POST /projects`
+
+Request body:
+
+```json
+{
+  "name": "Site e-commerce",
+  "description": "Boutique en ligne",
+  "teamId": 1
+}
+```
+
+Validation: `name` and `description` non-empty strings; `teamId` optional positive integer.
+
+Response `201`: the project view (§5.22).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` team id unknown.
+
+### 5.24 `PATCH /projects/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "description": "Nouvelle description" }
+```
+
+Response `200`: the updated project view.
+Errors: `400`, `401`, `403`, `404` (project id or team id unknown).
+
+### 5.25 `DELETE /projects/:id`
+
+A project owns its environments (composition). **Servers attached to the project are not deleted** — they become unassigned (`project: null`).
+
+Without `?force=true`:
+
+- unknown id → `404`
+- at least one application exists in the project's environments → `409`, message naming the counts: environments, applications, and how many servers will be detached — nothing is deleted
+- no application in the project's environments → `204`: the project's environments are deleted, servers are detached (`project: null`), then the project is deleted
+
+With `?force=true`:
+
+- unknown id → `404`
+- in one transaction: the applications in the project's environments are deleted, then the environments, then the project → `204`
+- servers attached to the project become unassigned (`project: null`); their metrics, alert rules and alerts are untouched
+
+The FK `Server.project` is `SET NULL` (the server survives the project); `Environment.project` remains a cascade, but the service deletes the environments explicitly inside the transaction — the confirmation step is the `?force=true` flag. Same pattern as `DELETE /environments/:id` (§5.16).
 ---
 
 

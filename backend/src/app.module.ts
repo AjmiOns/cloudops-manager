@@ -8,6 +8,7 @@ import { MetricModule } from './metric/metric.module.js';
 import { ApplicationModule } from './application/application.module.js';
 import { EnvironmentModule } from './environment/environment.module.js';
 import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
+import { ProjectModule } from './project/project.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -31,6 +32,7 @@ import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
     ApplicationModule,
     EnvironmentModule,
     AlertRuleModule,
+    ProjectModule,
   ],
 })
 export class AppModule {}
