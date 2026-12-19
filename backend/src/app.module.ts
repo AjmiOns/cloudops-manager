@@ -7,6 +7,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { MetricModule } from './metric/metric.module.js';
 import { ApplicationModule } from './application/application.module.js';
 import { EnvironmentModule } from './environment/environment.module.js';
+import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -29,6 +30,7 @@ import { EnvironmentModule } from './environment/environment.module.js';
     MetricModule,
     ApplicationModule,
     EnvironmentModule,
+    AlertRuleModule,
   ],
 })
 export class AppModule {}
