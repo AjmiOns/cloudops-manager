@@ -128,7 +128,11 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `POST /teams` | ADMIN | 201 | Create a team |
 | `PATCH /teams/:id` | ADMIN | 200 | Edit a team (`memberIds` replaces the members when present) |
 | `DELETE /teams/:id` | ADMIN | 204 | Delete a team (its projects are detached) |
-Not defined yet (the frontend pages exist but are empty): users and roles.
+| `GET /users` | ADMIN | 200 | List users |
+| `GET /users/:id` | ADMIN | 200 | One user |
+| `PATCH /users/:id` | ADMIN | 200 | Change a user's role |
+| `DELETE /users/:id` | ADMIN | 204 | Delete a user (removes them from their teams) |
+
 ---
 
 ## 5. Details
@@ -561,6 +565,40 @@ Errors: `400`, `401`, `403`, `404` (team id or user id unknown).
 
 - unknown id → `404`
 - → `204`. Membership links (`team_members_users`) are removed with the team; projects attached to the team are **not deleted** — `project.team` becomes `null` (FK `SET NULL`). Same rule as `DELETE /projects/:id` for servers (§5.25).
+
+### 5.30 User object (`GET /users`, `GET /users/:id`)
+
+```json
+{
+  "id": 1,
+  "email": "admin@test.com",
+  "fullName": "Admin Test",
+  "role": "ADMIN"
+}
+```
+
+- The user object never includes `password`.
+- Role values: `ADMIN`, `DEVOPS`, `VIEWER`.
+- `404` when the id does not exist. Both routes are ADMIN only (`403` for DEVOPS and VIEWER).
+
+### 5.31 `PATCH /users/:id`
+
+Request body:
+
+```json
+{ "role": "DEVOPS" }
+```
+
+Validation: `role` one of `ADMIN`, `DEVOPS`, `VIEWER`.
+
+Response `200`: the updated user view (§5.30).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` unknown user id, **`409` changing your own role** — `Vous ne pouvez pas modifier votre propre rôle.`
+
+### 5.32 `DELETE /users/:id`
+
+- unknown id → `404`
+- deleting your own account → **`409`** — `Vous ne pouvez pas supprimer votre propre compte.`
+- otherwise → `204`. The user's membership rows in `teams_members_users` are removed automatically with the user (junction cascade, same as when a team is deleted); the teams themselves stay.
 ---
 
 
