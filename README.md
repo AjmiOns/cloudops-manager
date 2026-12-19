@@ -47,8 +47,8 @@ Compose, ready to run on a VM.
 - **Containerized**: PostgreSQL + backend + frontend via Docker Compose.
 - **Accessibility**: labelled form fields, visible focus, announced errors, status never conveyed by colour alone and reduced-motion support.
 
-Projects, applications, alert thresholds and user management are routed and access-controlled on the frontend but their screens (Séance 6)
-and backend endpoints are still to come — see the [roadmap](#roadmap).
+PAll nine domain entities now have backend endpoints (see [api.md](api.md)). On the frontend, the Projects, Applications, Alert
+thresholds and Users screens are still to come — Séance 6 (routes and role checks already in place) — see the [roadmap](#roadmap).
 
 ## Tech stack
 
@@ -258,14 +258,31 @@ The full contract is in [api.md](api.md). List endpoints return plain JSON array
 | `GET /servers/:id/metrics?range=1h\|6h\|24h` | all | Metric history (60 / 72 / 96 points) |
 | `POST /servers` | admin, devops | Create a server |
 | `PATCH /servers/:id` | admin, devops | Edit a server (partial body) |
-| `DELETE /servers/:id` | admin, devops | Delete a server (cascades to its applications, metrics, alert rules and alerts) |
+| `DELETE /servers/:id` | admin, devops | Delete a server (409 when it has applications or alert rules; `?force=true` removes them first — metrics cascade) |
 | `GET /metrics/average?range=&environment=` | all | Fleet average CPU/memory series |
 | `GET /alerts` | all | Alerts with their server (reached through `AlertRule`) |
 | `PATCH /alerts/:id/acknowledge` | admin, devops | Acknowledge an active alert (409 if not active) |
 | `PATCH /alerts/:id/resolve` | admin, devops | Resolve an alert (409 if already resolved) |
+| `GET /applications` · `GET /applications/:id` | all | Applications with `environment` and `server` |
+| `POST /applications` · `PATCH /applications/:id` · `DELETE /applications/:id` | admin, devops | Applications CRUD |
+| `GET /environments` · `GET /environments/:id` | all | Environments with `project` |
+| `POST /environments` · `PATCH /environments/:id` | admin | Create / edit an environment |
+| `DELETE /environments/:id` | admin | Delete (409 with count when applications exist; `?force=true` removes them first) |
+| `GET /alert-rules` · `GET /alert-rules/:id` | admin, devops | Alert thresholds with `server` |
+| `POST /alert-rules` · `PATCH /alert-rules/:id` | admin, devops | Create / edit a threshold |
+| `DELETE /alert-rules/:id` | admin, devops | Delete (409 with count when alerts exist; `?force=true` removes them first) |
+| `GET /projects` · `GET /projects/:id` | all | Projects with `team` |
+| `POST /projects` · `PATCH /projects/:id` | admin | Create / edit a project |
+| `DELETE /projects/:id` | admin | Delete (409 with counts when applications exist; `?force=true` removes apps → envs → project in one transaction; servers detach) |
+| `GET /teams` · `GET /teams/:id` | all | Teams with `members` (no password) |
+| `POST /teams` · `PATCH /teams/:id` | admin | Create / edit a team (`memberIds` replaces the members when present) |
+| `DELETE /teams/:id` | admin | Delete (projects detach) |
+| `GET /users` · `GET /users/:id` | admin | Users (no password) |
+| `PATCH /users/:id` | admin | Change a role `{ "role": "ADMIN" \| "DEVOPS" \| "VIEWER" }` (409 on self-change) |
+| `DELETE /users/:id` | admin | Delete a user (409 on self-delete; team membership rows cascade) |
 
-Not defined yet (backend endpoints and frontend screens to come — Séance 6): `alert-rules`, `applications`, `projects`, `teams`,
-`environments`, `users` / roles.
+Every entity of the cahier now has endpoints — nothing is left "to define". Details per route (validation, bodies, error cases) are in
+[api.md](api.md) §5.
 
 ## Security
 
@@ -281,12 +298,10 @@ Not defined yet (backend endpoints and frontend screens to come — Séance 6): 
 
 - [x] Backend — auth (signup / signin, JWT, guards), servers CRUD, metrics history, metrics average, alerts history, alert actions,
       cron-based metric generator and threshold-triggered alert creation
+- [x] Backend — applications, environments, alert rules, projects, teams, users (all 9 entities + role enum have endpoints)
 - [x] Frontend connected to the real NestJS API for auth, dashboard, servers, monitoring, alerts, profile
 - [ ] Create and edit forms for servers on the frontend (shared create/edit form with input preserved after a validation error)
-- [ ] Alert thresholds (`AlertRule`) — backend CRUD + frontend screen
-- [ ] Applications — backend CRUD + frontend screen
-- [ ] Projects, teams, environments — backend CRUD + frontend screens
-- [ ] Users and roles — backend endpoints + frontend screen
+- [ ] Frontend screens — alert thresholds (`AlertRule`), applications, projects/teams/environments, users and roles (backend ready)
 - [ ] Deploy on a VM with Docker Compose
 - [ ] Remove the mock server (`frontend/scripts/mock-api.mjs`) once every screen is on the real API
 - [ ] Automated tests (unit and end-to-end)
