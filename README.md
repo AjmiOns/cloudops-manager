@@ -187,23 +187,24 @@ token it contains.
 
 ```mermaid
 sequenceDiagram
+  autonumber
   actor U as User
   participant B as Browser
-  participant N as Next.js server
-  participant A as NestJS API
-  participant DB as PostgreSQL
-  U->>B: email and password
+  participant N as Next.js
+  participant A as NestJS
+  participant DB as Postgres
+  U->>B: email + password
   B->>N: Server Action (sign-in)
   N->>A: POST /auth/signin
-  A->>DB: find user, check bcrypt hash
-  A-->>N: access_token (id, email, fullName, role, exp)
-  N->>N: sign own JWT (profile + access_token)
+  A->>DB: find user, check hash
+  A-->>N: access_token
+  Note over N: sign own cookie JWT
   N-->>B: redirect + httpOnly cookie
-  B->>N: navigate to /serveurs
-  N->>N: proxy verifies the cookie
-  N->>A: GET /servers (Bearer access_token)
-  A->>DB: find servers, metrics, applications
-  A-->>N: servers
+  B->>N: open /serveurs
+  Note over N: proxy checks the cookie
+  N->>A: GET /servers + Bearer token
+  A->>DB: query servers
+  A-->>N: servers (JSON)
   N-->>B: rendered page
 ```
 
