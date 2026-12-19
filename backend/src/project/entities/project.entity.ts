@@ -21,6 +21,6 @@ export class ProjectEntity {
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne((type) => TeamEntity, (e) => e.id)
+  @ManyToOne((type) => TeamEntity, (e) => e.id, { onDelete: 'SET NULL' })
   team: TeamEntity;
 }

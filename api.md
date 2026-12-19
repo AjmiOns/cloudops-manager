@@ -123,7 +123,12 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `POST /projects` | ADMIN | 201 | Create a project |
 | `PATCH /projects/:id` | ADMIN | 200 | Edit a project |
 | `DELETE /projects/:id` | ADMIN | 204 | Delete a project (`?force=true` to delete the applications inside its environments too) |
-Not defined yet (the frontend pages exist but are empty): users and roles, teams.
+| `GET /teams` | all | 200 | List teams |
+| `GET /teams/:id` | all | 200 | One team |
+| `POST /teams` | ADMIN | 201 | Create a team |
+| `PATCH /teams/:id` | ADMIN | 200 | Edit a team (`memberIds` replaces the members when present) |
+| `DELETE /teams/:id` | ADMIN | 204 | Delete a team (its projects are detached) |
+Not defined yet (the frontend pages exist but are empty): users and roles.
 ---
 
 ## 5. Details
@@ -506,6 +511,56 @@ With `?force=true`:
 - servers attached to the project become unassigned (`project: null`); their metrics, alert rules and alerts are untouched
 
 The FK `Server.project` is `SET NULL` (the server survives the project); `Environment.project` remains a cascade, but the service deletes the environments explicitly inside the transaction — the confirmation step is the `?force=true` flag. Same pattern as `DELETE /environments/:id` (§5.16).
+
+### 5.26 Team object (`GET /teams`, `GET /teams/:id`)
+
+```json
+{
+  "id": 1,
+  "name": "Plateforme",
+  "members": [
+    { "id": 1, "email": "admin@test.com", "fullName": "Admin Test", "role": "ADMIN" }
+  ]
+}
+```
+
+- `members` is `[]` when the team has no member.
+- The member objects carry `id`, `email`, `fullName`, `role` only — **never `password`**.
+- `404` when the id does not exist. `DELETE` returns `403` for DEVOPS and VIEWER (ADMIN only).
+
+### 5.27 `POST /teams`
+
+Request body:
+
+```json
+{
+  "name": "Plateforme",
+  "memberIds": [1, 2]
+}
+```
+
+Validation: `name` non-empty string; `memberIds` optional array of positive integers (each a user id). `memberIds` omitted → team created with no member.
+
+Response `201`: the team view (§5.26).
+Errors: `400` validation, `401` no token, `403` not ADMIN, `404` unknown user id.
+
+### 5.28 `PATCH /teams/:id`
+
+Request body: same fields, all optional.
+
+```json
+{ "name": "Infra", "memberIds": [1] }
+```
+
+- When `memberIds` is present it **replaces** the member list (`[]` clears it); absent → members unchanged.
+
+Response `200`: the updated team view.
+Errors: `400`, `401`, `403`, `404` (team id or user id unknown).
+
+### 5.29 `DELETE /teams/:id`
+
+- unknown id → `404`
+- → `204`. Membership links (`team_members_users`) are removed with the team; projects attached to the team are **not deleted** — `project.team` becomes `null` (FK `SET NULL`). Same rule as `DELETE /projects/:id` for servers (§5.25).
 ---
 
 
