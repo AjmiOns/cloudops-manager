@@ -11,3 +11,6 @@ export function ilYa(iso) {
 export function pourcent(valeur) {
     return `${Math.round(valeur)} %`;
 }
+export function dateCourte(iso) {
+    return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+}
