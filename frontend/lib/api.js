@@ -50,7 +50,45 @@ export const apiServeurs = {
     tous: (token) => appel("/servers", { token }),
     parId: (id, token) => appel(`/servers/${id}`, { token }),
     mesures: (id, plage, token) => appel(`/servers/${id}/metrics?range=${plage}`, { token }),
+    creer: (corps, token) => appel("/servers", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/servers/${id}`, { methode: "PATCH", corps, token }),
     supprimer: (id, token) => appel(`/servers/${id}`, { methode: "DELETE", token }),
+};
+export const apiApplications = {
+    toutes: (token) => appel("/applications", { token }),
+    parId: (id, token) => appel(`/applications/${id}`, { token }),
+    creer: (corps, token) => appel("/applications", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/applications/${id}`, { methode: "PATCH", corps, token }),
+    supprimer: (id, token) => appel(`/applications/${id}`, { methode: "DELETE", token }),
+};
+export const apiProjets = {
+    tous: (token) => appel("/projects", { token }),
+    parId: (id, token) => appel(`/projects/${id}`, { token }),
+    creer: (corps, token) => appel("/projects", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/projects/${id}`, { methode: "PATCH", corps, token }),
+    supprimer: (id, token) => appel(`/projects/${id}`, { methode: "DELETE", token }),
+    ajouterEnvironnement: (id, corps, token) => appel(`/projects/${id}/environments`, { methode: "POST", corps, token }),
+    supprimerEnvironnement: (envId, token) => appel(`/environments/${envId}`, { methode: "DELETE", token }),
+};
+export const apiEquipes = {
+    toutes: (token) => appel("/teams", { token }),
+    creer: (corps, token) => appel("/teams", { methode: "POST", corps, token }),
+    supprimer: (id, token) => appel(`/teams/${id}`, { methode: "DELETE", token }),
+    ajouterMembre: (id, userId, token) => appel(`/teams/${id}/members`, { methode: "POST", corps: { userId }, token }),
+    retirerMembre: (id, userId, token) => appel(`/teams/${id}/members/${userId}`, { methode: "DELETE", token }),
+};
+export const apiSeuils = {
+    tous: (token) => appel("/alert-rules", { token }),
+    parId: (id, token) => appel(`/alert-rules/${id}`, { token }),
+    creer: (corps, token) => appel("/alert-rules", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/alert-rules/${id}`, { methode: "PATCH", corps, token }),
+    supprimer: (id, token) => appel(`/alert-rules/${id}`, { methode: "DELETE", token }),
+};
+export const apiComptes = {
+    tous: (token) => appel("/users", { token }),
+    changerRole: (id, role, token) => appel(`/users/${id}/role`, { methode: "PATCH", corps: { role }, token }),
+    supprimer: (id, token) => appel(`/users/${id}`, { methode: "DELETE", token }),
+    modifierProfil: (corps, token) => appel("/users/me", { methode: "PATCH", corps, token }),
 };
 export const apiAlertes = {
     toutes: (token) => appel("/alerts", { token }),
