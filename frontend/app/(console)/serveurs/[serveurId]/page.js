@@ -10,6 +10,7 @@ import SegmentsLiens from "@/components/SegmentsLiens";
 import { ApiError, apiServeurs } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { pourcent } from "@/lib/format";
+import { peut } from "@/lib/roles";
 import { LIBELLES_ENV } from "@/lib/types";
 export const metadata = { title: "Détail du serveur" };
 const PLAGES = ["1h", "6h", "24h"];
@@ -35,7 +36,12 @@ export default async function DetailServeur({ params, searchParams, }) {
     }
     const derniere = serveur.lastMetric;
     return (<>
-      <EnTetePage titre={serveur.name} description={`${serveur.provider}, ${serveur.region}, ${LIBELLES_ENV[serveur.environment]}${serveur.project ? `, projet ${serveur.project.name}` : ""}`} actions={<BadgeStatut statut={serveur.status}/>}/>
+      <EnTetePage titre={serveur.name} description={`${serveur.provider}, ${serveur.region}, ${LIBELLES_ENV[serveur.environment]}${serveur.project ? `, projet ${serveur.project.name}` : ""}`} actions={<>
+            <BadgeStatut statut={serveur.status}/>
+            {peut(session.role, "serveurs:ecrire") && (<Link href={`/serveurs/${serveur.id}/modifier`} className="btn btn-light btn-sm">
+                Modifier
+              </Link>)}
+          </>}/>
 
       <div className="row g-3 mb-4">
         <div className="col-lg-4">
