@@ -1,5 +1,5 @@
 "use client";
-import { Activity, AppWindow, BellRing, FolderKanban, LayoutDashboard, Server, SlidersHorizontal, Users, } from "lucide-react";
+import { Activity, AppWindow, BellRing, FolderKanban, LayoutDashboard, Server, SlidersHorizontal, Users, UsersRound, } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoMark from "@/components/LogoMark";
@@ -8,6 +8,7 @@ import { peut } from "@/lib/roles";
 const ICONES = {
     dashboard: LayoutDashboard,
     projets: FolderKanban,
+    equipes: UsersRound,
     serveurs: Server,
     applications: AppWindow,
     monitoring: Activity,

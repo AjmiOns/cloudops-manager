@@ -4,6 +4,7 @@ export const GROUPES_NAV = [
         libelle: "Infrastructure",
         items: [
             { href: "/projets", libelle: "Projets", icone: "projets" },
+            { href: "/equipes", libelle: "Équipes", icone: "equipes" },
             { href: "/serveurs", libelle: "Serveurs", icone: "serveurs" },
             { href: "/applications", libelle: "Applications", icone: "applications" },
         ],
