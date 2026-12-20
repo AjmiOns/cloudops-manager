@@ -3,6 +3,7 @@ import { supprimerServeur } from "@/actions/serveurs";
 import ApiHorsService from "@/components/ApiHorsService";
 import BadgeStatut from "@/components/BadgeStatut";
 import BarreUsage from "@/components/BarreUsage";
+import BoutonConfirmer from "@/components/BoutonConfirmer";
 import EnTetePage from "@/components/EnTetePage";
 import { ApiError, apiServeurs } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
@@ -42,7 +43,9 @@ export default async function Serveurs({ searchParams }) {
         liste = liste.toSorted(TRIS[tri]);
     const peutEcrire = peut(session.role, "serveurs:ecrire");
     return (<>
-      <EnTetePage titre="Serveurs" description="Vos VPS et VM : fournisseur, ressources, adresse IP et état."/>
+      <EnTetePage titre="Serveurs" description="Vos VPS et VM : fournisseur, ressources, adresse IP et état." actions={peutEcrire && (<Link href="/serveurs/ajout" className="btn btn-primary">
+              Ajouter un serveur
+            </Link>)}/>
 
       {/* Formulaire GET : les filtres deviennent ?q=…&statut=… dans l'URL */}
       <div className="card card-body mb-4">
@@ -144,10 +147,15 @@ export default async function Serveurs({ searchParams }) {
                       <BarreUsage valeur={s.lastMetric?.cpuUsage ?? 0} etiquette={`CPU de ${s.name}`}/>
                     </td>
                     <td className="text-end">
-                      {peutEcrire && (<form action={supprimerServeur}>
-                          <input type="hidden" name="id" value={s.id}/>
-                          <button className="btn btn-sm btn-outline-danger">Supprimer</button>
-                        </form>)}
+                      {peutEcrire && (<div className="d-inline-flex gap-2">
+                          <Link href={`/serveurs/${s.id}/modifier`} className="btn btn-sm btn-light">
+                            Modifier
+                          </Link>
+                          <form action={supprimerServeur}>
+                            <input type="hidden" name="id" value={s.id}/>
+                            <BoutonConfirmer libelle="Supprimer" message={`Supprimer le serveur ${s.name} ? Cette action est définitive.`}/>
+                          </form>
+                        </div>)}
                     </td>
                   </tr>))}
               </tbody>
