@@ -9,3 +9,6 @@ export const LIBELLES_ENV = {
 export const STATUTS_SERVEUR = ["running", "stopped", "maintenance", "error"];
 export const GRAVITES = ["info", "warning", "critical"];
 export const STATUTS_ALERTE = ["active", "acknowledged", "resolved"];
+export const STATUTS_APPLICATION = ["running", "stopped", "deploying", "failed"];
+export const METRIQUES = ["cpu", "ram"];
+export const LIBELLES_METRIQUES = { cpu: "CPU", ram: "Mémoire" };
