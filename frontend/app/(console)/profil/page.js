@@ -1,5 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import EnTetePage from "@/components/EnTetePage";
+import FormulaireProfil from "@/components/FormulaireProfil";
 import { requireUser } from "@/lib/auth";
 import { DROITS, LIBELLES_ROLES, TOUS_LES_DROITS, peut } from "@/lib/roles";
 export const metadata = { title: "Profil" };
@@ -7,7 +8,7 @@ export default async function Profil() {
     const session = await requireUser();
     return (<>
       <EnTetePage titre="Profil" description="Votre compte et ce que votre rôle vous permet de faire."/>
-      <div className="card" style={{ maxWidth: "36rem" }}>
+      <div className="card mb-4" style={{ maxWidth: "36rem" }}>
         <div className="card-header d-flex justify-content-between align-items-center">
           <div>
             {session.fullName}
@@ -29,5 +30,6 @@ export default async function Profil() {
           </ul>
         </div>
       </div>
+      <FormulaireProfil fullName={session.fullName}/>
     </>);
 }

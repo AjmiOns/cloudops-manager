@@ -10,6 +10,8 @@ const TONS = {
     info: "neutre",
     warning: "warn",
     critical: "crit",
+    deploying: "warn",
+    failed: "crit",
 };
 const LIBELLES = {
     running: "En marche",
@@ -22,6 +24,8 @@ const LIBELLES = {
     info: "Info",
     warning: "Avertissement",
     critical: "Critique",
+    deploying: "Déploiement",
+    failed: "Échec",
 };
 export default function BadgeStatut({ statut }) {
     return <span className={`pastille pastille-${TONS[statut] ?? "neutre"}`}>{LIBELLES[statut] ?? statut}</span>;
