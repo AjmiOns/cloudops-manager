@@ -47,7 +47,7 @@ export class ServerService {
 
   async create(dto: addServerDto) {
     let project: ProjectEntity | undefined;
-    if (dto.projectId !== undefined) {
+    if (dto.projectId != null) {
       project = await this.projectRepo.findOne({ where: { id: dto.projectId } });
       if (!project) {
         throw new NotFoundException(`Le projet ${dto.projectId} n'existe pas.`);
@@ -87,7 +87,9 @@ export class ServerService {
     if (dto.ip !== undefined) server.ip = dto.ip;
     if (dto.status !== undefined) server.status = dto.status;
 
-    if (dto.projectId !== undefined) {
+    if (dto.projectId === null) {
+      server.project = null as unknown as ProjectEntity;
+    } else if (dto.projectId !== undefined) {
       const project = await this.projectRepo.findOne({
         where: { id: dto.projectId },
       });

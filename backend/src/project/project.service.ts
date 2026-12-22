@@ -48,7 +48,7 @@ export class ProjectService {
 
   async create(dto: addProjectDto) {
     let team: TeamEntity | undefined;
-    if (dto.teamId !== undefined) {
+    if (dto.teamId != null) {
       team = await this.teamRepo.findOne({ where: { id: dto.teamId } });
       if (!team) {
         throw new NotFoundException(`L'équipe ${dto.teamId} n'existe pas.`);
@@ -76,7 +76,9 @@ export class ProjectService {
     if (dto.name !== undefined) project.name = dto.name;
     if (dto.description !== undefined) project.description = dto.description;
 
-    if (dto.teamId !== undefined) {
+    if (dto.teamId === null) {
+      project.team = null as unknown as TeamEntity;
+    } else if (dto.teamId !== undefined) {
       const team = await this.teamRepo.findOne({ where: { id: dto.teamId } });
       if (!team) {
         throw new NotFoundException(`L'équipe ${dto.teamId} n'existe pas.`);
