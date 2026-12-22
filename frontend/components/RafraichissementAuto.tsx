@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-export default function RafraichissementAuto({ secondes }) {
+export default function RafraichissementAuto({ secondes }: any) {
     const router = useRouter();
     useEffect(() => {
         const id = setInterval(() => {

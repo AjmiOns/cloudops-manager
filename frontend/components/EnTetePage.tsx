@@ -1,4 +1,4 @@
-export default function EnTetePage({ titre, description, actions }) {
+export default function EnTetePage({ titre, description, actions }: any) {
     return (<div className="entete-page">
       <div>
         <h1>{titre}</h1>
