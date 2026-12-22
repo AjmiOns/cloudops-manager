@@ -69,3 +69,22 @@ export async function retirerMembre(formData) {
     if (erreur)
         echecVers("/equipes", erreur);
 }
+
+export async function renommerEquipe(formData: FormData) {
+    const session = await requireRole("admin");
+    const name = texte(formData, "name");
+    let erreur = name.length < 2 ? "Le nom de l'équipe est obligatoire (2 caractères minimum)." : null;
+    if (!erreur) {
+        try {
+            await apiEquipes.modifier(texte(formData, "id"), { name }, session.apiToken);
+        }
+        catch (e) {
+            if (!(e instanceof ApiError))
+                throw e;
+            erreur = e.message;
+        }
+    }
+    revalidatePath("/", "layout");
+    if (erreur)
+        echecVers("/equipes", erreur);
+}

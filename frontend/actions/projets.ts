@@ -85,3 +85,24 @@ export async function supprimerEnvironnement(formData) {
     if (erreur)
         echecVers(`/projets/${projetId}`, erreur);
 }
+
+export async function modifierEnvironnement(formData: FormData) {
+    const session = await requireRole("admin");
+    const projetId = texte(formData, "projetId");
+    const name = texte(formData, "name");
+    const type = texte(formData, "type");
+    let erreur = name.length < 2 || !ENVIRONNEMENTS.includes(type) ? "Nom ou type d'environnement invalide." : null;
+    if (!erreur) {
+        try {
+            await apiProjets.modifierEnvironnement(texte(formData, "id"), { name, type }, session.apiToken);
+        }
+        catch (e) {
+            if (!(e instanceof ApiError))
+                throw e;
+            erreur = e.message;
+        }
+    }
+    revalidatePath("/", "layout");
+    if (erreur)
+        echecVers(`/projets/${projetId}`, erreur);
+}
