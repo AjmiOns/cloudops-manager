@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { supprimerEnvironnement, supprimerProjet } from "@/actions/projets";
+import { supprimerEnvironnement, supprimerProjet, modifierEnvironnement } from "@/actions/projets";
 import ApiHorsService from "@/components/ApiHorsService";
 import BadgeStatut from "@/components/BadgeStatut";
 import BandeauErreur from "@/components/BandeauErreur";
@@ -11,9 +11,9 @@ import { ApiError, apiProjets, apiServeurs } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { dateCourte } from "@/lib/format";
 import { peut } from "@/lib/roles";
-import { LIBELLES_ENV } from "@/lib/types";
+import { ENVIRONNEMENTS, LIBELLES_ENV } from "@/lib/types";
 export const metadata = { title: "Projet" };
-export default async function DetailProjet({ params, searchParams, }) {
+export default async function DetailProjet({ params, searchParams, }: any) {
     const session = await requireUser();
     const { projetId } = await params;
     const { erreur } = await searchParams;
@@ -37,7 +37,7 @@ export default async function DetailProjet({ params, searchParams, }) {
               </Link>
               <form action={supprimerProjet}>
                 <input type="hidden" name="id" value={projet.id}/>
-                <BoutonConfirmer libelle="Supprimer" message={`Supprimer le projet ${projet.name} et ses environnements ?`}/>
+                <BoutonConfirmer libelle="Supprimer" message={`Supprimer le projet ${projet.name} avec ses environnements et leurs applications ?`}/>
               </form>
             </>)}/>
       <BandeauErreur message={erreur}/>
@@ -57,7 +57,15 @@ export default async function DetailProjet({ params, searchParams, }) {
                   </thead>
                   <tbody>
                     {projet.environments.map((e) => (<tr key={e.id}>
-                        <td className="fw-medium">{e.name}</td>
+                        <td className="fw-medium">{admin ? (<form action={modifierEnvironnement} className="d-flex gap-2">
+                            <input type="hidden" name="id" value={e.id}/>
+                            <input type="hidden" name="projetId" value={projet.id}/>
+                            <input className="form-control form-control-sm" name="name" defaultValue={e.name} aria-label="Nom"/>
+                            <select className="form-select form-select-sm" name="type" defaultValue={e.type} aria-label="Type">
+                              {ENVIRONNEMENTS.map((t) => (<option key={t} value={t}>{LIBELLES_ENV[t]}</option>))}
+                            </select>
+                            <button className="btn btn-sm btn-light">Enregistrer</button>
+                          </form>) : e.name}</td>
                         <td>
                           <span className="etiquette-env">{LIBELLES_ENV[e.type]}</span>
                         </td>
@@ -65,7 +73,7 @@ export default async function DetailProjet({ params, searchParams, }) {
                           {admin && (<form action={supprimerEnvironnement}>
                               <input type="hidden" name="id" value={e.id}/>
                               <input type="hidden" name="projetId" value={projet.id}/>
-                              <BoutonConfirmer libelle="Supprimer" message={`Supprimer l'environnement ${e.name} ?`}/>
+                              <BoutonConfirmer libelle="Supprimer" message={`Supprimer l'environnement ${e.name} et ses applications ?`}/>
                             </form>)}
                         </td>
                       </tr>))}

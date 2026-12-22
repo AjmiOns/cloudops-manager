@@ -1,4 +1,4 @@
-import { ajouterMembre, retirerMembre, supprimerEquipe } from "@/actions/equipes";
+import { ajouterMembre, retirerMembre, supprimerEquipe, renommerEquipe } from "@/actions/equipes";
 import ApiHorsService from "@/components/ApiHorsService";
 import BandeauErreur from "@/components/BandeauErreur";
 import BoutonConfirmer from "@/components/BoutonConfirmer";
@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { LIBELLES_ROLES, peut } from "@/lib/roles";
 export const metadata = { title: "Équipes" };
 const libelleRole = (role) => LIBELLES_ROLES[role.toLowerCase()] ?? role;
-export default async function Equipes({ searchParams }) {
+export default async function Equipes({ searchParams }: any) {
     const session = await requireUser();
     const { erreur } = await searchParams;
     const admin = peut(session.role, "projets:ecrire");
@@ -47,6 +47,11 @@ export default async function Equipes({ searchParams }) {
                       </form>)}
                   </div>
 
+                  {admin && (<form action={renommerEquipe} className="d-flex gap-2 px-4 py-2">
+                      <input type="hidden" name="id" value={equipe.id}/>
+                      <input className="form-control form-control-sm" name="name" defaultValue={equipe.name} aria-label={`Nom de l'équipe ${equipe.name}`}/>
+                      <button className="btn btn-sm btn-light">Renommer</button>
+                    </form>)}
                   {equipe.members.length === 0 ? (<div className="card-body text-secondary small">Aucun membre.</div>) : (<ul className="list-unstyled mb-0">
                       {equipe.members.map((m) => (<li key={m.id} className="d-flex justify-content-between align-items-center px-4 py-2" style={{ borderTop: "1px solid var(--line)" }}>
                           <div>

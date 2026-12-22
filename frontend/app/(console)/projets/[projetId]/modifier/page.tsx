@@ -5,7 +5,7 @@ import FormulaireProjet from "@/components/FormulaireProjet";
 import { ApiError, apiEquipes, apiProjets } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 export const metadata = { title: "Modifier un projet" };
-export default async function ModifierProjet({ params }) {
+export default async function ModifierProjet({ params }: any) {
     const session = await requireRole("admin");
     const { projetId } = await params;
     let projet, equipes;

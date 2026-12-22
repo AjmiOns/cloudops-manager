@@ -6,10 +6,11 @@ import { ApiError, apiProjets } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { dateCourte } from "@/lib/format";
 import { peut } from "@/lib/roles";
+import { ENVIRONNEMENTS, LIBELLES_ENV } from "@/lib/types";
 export const metadata = { title: "Projets" };
-export default async function Projets({ searchParams }) {
+export default async function Projets({ searchParams }: any) {
     const session = await requireUser();
-    const { erreur } = await searchParams;
+    const { erreur, q, env } = await searchParams;
     let projets;
     try {
         projets = await apiProjets.tous(session.apiToken);
@@ -24,9 +25,27 @@ export default async function Projets({ searchParams }) {
               Nouveau projet
             </Link>)}/>
       <BandeauErreur message={erreur}/>
+      <form className="card card-body mb-4">
+        <div className="row g-2 align-items-end">
+          <div className="col-md-5">
+            <label className="form-label" htmlFor="q">Recherche (nom ou équipe)</label>
+            <input className="form-control" id="q" name="q" defaultValue={q}/>
+          </div>
+          <div className="col-md-4">
+            <label className="form-label" htmlFor="env">Environnement</label>
+            <select className="form-select" id="env" name="env" defaultValue={env ?? ""}>
+              <option value="">Tous</option>
+              {ENVIRONNEMENTS.map((e) => (<option key={e} value={e}>{LIBELLES_ENV[e]}</option>))}
+            </select>
+          </div>
+          <div className="col-md-3">
+            <button className="btn btn-primary w-100">Appliquer</button>
+          </div>
+        </div>
+      </form>
 
       {projets.length === 0 ? (<p className="text-secondary">Aucun projet pour l&apos;instant.</p>) : (<div className="row g-3">
-          {projets.map((p) => (<div className="col-md-6 col-xl-4" key={p.id}>
+          {projets.filter((p) => (!q || `${p.name} ${p.team?.name ?? ""}`.toLowerCase().includes(q.toLowerCase())) && (!env || p.environments.some((e) => e.type === env))).map((p) => (<div className="col-md-6 col-xl-4" key={p.id}>
               <article className="card h-100 carte-stat">
                 <h2 className="h5 mb-1">
                   <Link href={`/projets/${p.id}`} className="text-decoration-none">
