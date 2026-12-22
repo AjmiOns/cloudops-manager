@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { creerEquipe } from "@/actions/equipes";
 export default function FormulaireEquipe() {
-    const [etat, formAction, enCours] = useActionState(creerEquipe, {});
+    const [etat, formAction, enCours] = useActionState<any, any>(creerEquipe, {});
     return (<form action={formAction} className="card card-body mb-4">
       {etat.erreur && (<p className="alerte-erreur" role="alert">
           {etat.erreur}

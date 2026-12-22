@@ -2,8 +2,8 @@
 import { useActionState } from "react";
 import { modifierProfil } from "@/actions/profil";
 import Champ from "@/components/Champ";
-export default function FormulaireProfil({ fullName }) {
-    const [etat, formAction, enCours] = useActionState(modifierProfil, {});
+export default function FormulaireProfil({ fullName }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(modifierProfil, {});
     const v = etat.valeurs ?? { fullName };
     return (<form action={formAction} className="card card-body" style={{ maxWidth: "36rem" }}>
       <h2 className="h6 mb-3">Modifier mes informations</h2>

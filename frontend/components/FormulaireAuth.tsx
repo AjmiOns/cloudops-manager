@@ -2,9 +2,9 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useActionState, useState } from "react";
 // Sert à l'inscription (séance 2) et à la connexion (séance 3).
-export default function FormulaireAuth({ action, libelle, inscription = false, suite = "" }) {
+export default function FormulaireAuth({ action, libelle, inscription = false, suite = "" }: any) {
     // etat = valeur renvoyée par la Server Action ; enCours = true pendant l'envoi
-    const [etat, formAction, enCours] = useActionState(action, {});
+    const [etat, formAction, enCours] = useActionState<any, any>(action, {});
     const [visible, setVisible] = useState(false);
     return (<form action={formAction}>
       {etat?.erreur && (<p className="alerte-erreur" role="alert">

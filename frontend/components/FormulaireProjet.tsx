@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { enregistrerProjet } from "@/actions/projets";
 import Champ from "@/components/Champ";
-export default function FormulaireProjet({ equipes, projet }) {
-    const [etat, formAction, enCours] = useActionState(enregistrerProjet, {});
+export default function FormulaireProjet({ equipes, projet }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(enregistrerProjet, {});
     const v = etat.valeurs ?? {
         name: projet?.name ?? "",
         description: projet?.description ?? "",

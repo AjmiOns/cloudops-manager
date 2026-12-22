@@ -4,9 +4,9 @@ import { useActionState } from "react";
 import { enregistrerSeuil } from "@/actions/seuils";
 import Champ from "@/components/Champ";
 import { GRAVITES, LIBELLES_METRIQUES, METRIQUES } from "@/lib/types";
-const LIBELLES_GRAVITE = { info: "Info", warning: "Avertissement", critical: "Critique" };
-export default function FormulaireSeuil({ serveurs, seuil }) {
-    const [etat, formAction, enCours] = useActionState(enregistrerSeuil, {});
+const LIBELLES_GRAVITE: any = { info: "Info", warning: "Avertissement", critical: "Critique" };
+export default function FormulaireSeuil({ serveurs, seuil }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(enregistrerSeuil, {});
     const v = etat.valeurs ?? {
         metricType: seuil?.metricType ?? "cpu",
         threshold: seuil ? String(seuil.threshold) : "90",

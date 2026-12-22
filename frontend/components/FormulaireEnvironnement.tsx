@@ -2,8 +2,8 @@
 import { useActionState } from "react";
 import { ajouterEnvironnement } from "@/actions/projets";
 import { ENVIRONNEMENTS, LIBELLES_ENV } from "@/lib/types";
-export default function FormulaireEnvironnement({ projetId }) {
-    const [etat, formAction, enCours] = useActionState(ajouterEnvironnement, {});
+export default function FormulaireEnvironnement({ projetId }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(ajouterEnvironnement, {});
     const v = etat.ok ? {} : (etat.valeurs ?? {});
     return (<form action={formAction} className="px-4 py-3" style={{ borderTop: "1px solid var(--line)" }}>
       {etat.erreur && (<p className="alerte-erreur" role="alert">

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { enregistrerServeur } from "@/actions/serveurs";
 import Champ from "@/components/Champ";
 import { ENVIRONNEMENTS, LIBELLES_ENV, STATUTS_SERVEUR } from "@/lib/types";
-const LIBELLES_STATUT = { running: "En marche", stopped: "Arrêté", maintenance: "Maintenance", error: "Erreur" };
+const LIBELLES_STATUT: any = { running: "En marche", stopped: "Arrêté", maintenance: "Maintenance", error: "Erreur" };
 const FOURNISSEURS = ["OVH", "AWS", "Scaleway", "Hetzner", "Azure", "Google Cloud"];
 function valeursInitiales(serveur) {
     if (!serveur)
@@ -23,8 +23,8 @@ function valeursInitiales(serveur) {
     };
 }
 // serveur = undefined en création, serveur existant en modification.
-export default function FormulaireServeur({ projets, serveur }) {
-    const [etat, formAction, enCours] = useActionState(enregistrerServeur, {});
+export default function FormulaireServeur({ projets, serveur }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(enregistrerServeur, {});
     const v = etat.valeurs ?? valeursInitiales(serveur); // après une erreur : on réaffiche la saisie
     return (<form action={formAction} className="card card-body" style={{ maxWidth: "46rem" }}>
       {etat.erreur && (<p className="alerte-erreur" role="alert">

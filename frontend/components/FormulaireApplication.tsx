@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { enregistrerApplication } from "@/actions/applications";
 import Champ from "@/components/Champ";
 import { LIBELLES_ENV, STATUTS_APPLICATION } from "@/lib/types";
-const LIBELLES_STATUT = { running: "En marche", stopped: "Arrêté", deploying: "Déploiement", failed: "Échec" };
+const LIBELLES_STATUT: any = { running: "En marche", stopped: "Arrêté", deploying: "Déploiement", failed: "Échec" };
 function valeursInitiales(application) {
     if (!application)
         return { status: "running" };
@@ -16,8 +16,8 @@ function valeursInitiales(application) {
         environmentId: application.environment ? String(application.environment.id) : "",
     };
 }
-export default function FormulaireApplication({ serveurs, environnements, application }) {
-    const [etat, formAction, enCours] = useActionState(enregistrerApplication, {});
+export default function FormulaireApplication({ serveurs, environnements, application }: any) {
+    const [etat, formAction, enCours] = useActionState<any, any>(enregistrerApplication, {});
     const v = etat.valeurs ?? valeursInitiales(application);
     return (<form action={formAction} className="card card-body" style={{ maxWidth: "40rem" }}>
       {etat.erreur && (<p className="alerte-erreur" role="alert">
