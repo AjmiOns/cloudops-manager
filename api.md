@@ -93,6 +93,8 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 |---|---|---|---|
 | `POST /auth/signup` | public | 201 | Create an account |
 | `POST /auth/signin` | public | 200 | Return the access token |
+| `GET /auth/me` | all | 200 | Read my own profile |
+| `PATCH /auth/me` | all | 200 | Edit my own name and/or password |
 | `GET /servers` | all | 200 | List servers |
 | `GET /servers/:id` | all | 200 | One server |
 | `GET /servers/:id/metrics?range=1h\|6h\|24h` | all | 200 | Metric history of a server |
@@ -132,6 +134,8 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | `GET /users/:id` | ADMIN | 200 | One user |
 | `PATCH /users/:id` | ADMIN | 200 | Change a user's role |
 | `DELETE /users/:id` | ADMIN | 204 | Delete a user (removes them from their teams) |
+| `GET /auth/me` | all | 200 | Read my own profile |
+| `PATCH /auth/me` | all | 200 | Edit my own name and/or password |
 
 ---
 
@@ -599,8 +603,54 @@ Errors: `400` validation, `401` no token, `403` not ADMIN, `404` unknown user id
 - unknown id → `404`
 - deleting your own account → **`409`** — `Vous ne pouvez pas supprimer votre propre compte.`
 - otherwise → `204`. The user's membership rows in `teams_members_users` are removed automatically with the user (junction cascade, same as when a team is deleted); the teams themselves stay.
----
+### 5.33 `GET /auth/me`
 
+Any logged-in user (ADMIN, DEVOPS, VIEWER). Returns the caller's own profile, read from the database (not from the token).
+
+Response `200`: the user object (§5.30), never `password`.
+Errors: `401` no or invalid token.
+
+### 5.34 `PATCH /auth/me`
+
+Any logged-in user. Edits **only the caller's own** name and password.
+
+Request body (both fields optional):
+
+```json
+{ "fullName": "New Name", "password": "NewSecret123!" }
+```
+
+Validation: `fullName` string, at least 2 characters; `password` string, at least 8 characters. Omitted field → unchanged. The password is hashed with bcrypt. `role` and `email` are not accepted here (`400`, the global `ValidationPipe` uses `forbidNonWhitelisted`); the role is changed only by an ADMIN through `PATCH /users/:id` (§5.31).
+
+Response `200`: the updated user object (§5.30).
+Errors: `400` validation, `401` no or invalid token.
+
+After a name change the access token still carries the old `fullName` until the next sign-in. The frontend re-signs its own session cookie with the new name.
+
+---
+### 5.33 `GET /auth/me`
+
+Any logged-in user (ADMIN, DEVOPS, VIEWER). Returns the caller's own profile, read from the database (not from the token).
+
+Response `200`: the user object (§5.30), never `password`.
+Errors: `401` no or invalid token.
+
+### 5.34 `PATCH /auth/me`
+
+Any logged-in user. Edits **only the caller's own** name and password.
+
+Request body (both fields optional):
+
+```json
+{ "fullName": "New Name", "password": "NewSecret123!" }
+```
+
+Validation: `fullName` string, at least 2 characters; `password` string, at least 8 characters. Omitted field → unchanged. The password is hashed with bcrypt. `role` and `email` are not accepted here (`400`, the global `ValidationPipe` uses `forbidNonWhitelisted`); the role is changed only by an ADMIN through `PATCH /users/:id` (§5.31).
+
+Response `200`: the updated user object (§5.30).
+Errors: `400` validation, `401` no or invalid token.
+
+After a name change the access token still carries the old `fullName` until the next sign-in. The frontend re-signs its own session cookie with the new name.
 
 ## 6. Shared values (must be identical in frontend and backend)
 
