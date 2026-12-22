@@ -15,7 +15,7 @@ import { LIBELLES_ENV } from "@/lib/types";
 export const metadata = { title: "Détail du serveur" };
 const PLAGES = ["1h", "6h", "24h"];
 const LIBELLES_PLAGES = { "1h": "1 heure", "6h": "6 heures", "24h": "24 heures" };
-export default async function DetailServeur({ params, searchParams, }) {
+export default async function DetailServeur({ params, searchParams, }: any) {
     const session = await requireUser();
     const { serveurId } = await params;
     const { plage } = await searchParams;

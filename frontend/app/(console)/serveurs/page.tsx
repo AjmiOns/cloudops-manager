@@ -11,13 +11,13 @@ import { pourcent } from "@/lib/format";
 import { peut } from "@/lib/roles";
 import { ENVIRONNEMENTS, LIBELLES_ENV, STATUTS_SERVEUR } from "@/lib/types";
 export const metadata = { title: "Serveurs" };
-const LIBELLES_STATUT = { running: "En marche", stopped: "Arrêté", maintenance: "Maintenance", error: "Erreur" };
+const LIBELLES_STATUT: any = { running: "En marche", stopped: "Arrêté", maintenance: "Maintenance", error: "Erreur" };
 const TRIS = {
     nom: (a, b) => a.name.localeCompare(b.name),
     cpu: (a, b) => (b.lastMetric?.cpuUsage ?? 0) - (a.lastMetric?.cpuUsage ?? 0),
     ram: (a, b) => (b.lastMetric?.ramUsage ?? 0) - (a.lastMetric?.ramUsage ?? 0),
 };
-export default async function Serveurs({ searchParams }) {
+export default async function Serveurs({ searchParams }: any) {
     const session = await requireUser();
     const { q, fournisseur, statut, env, tri } = await searchParams;
     let serveurs;
@@ -29,7 +29,7 @@ export default async function Serveurs({ searchParams }) {
             return <ApiHorsService message={e.message}/>;
         throw e;
     }
-    const fournisseurs = [...new Set(serveurs.map((s) => s.provider))].sort();
+    const fournisseurs = [...new Set<any>(serveurs.map((s) => s.provider))].sort();
     let liste = serveurs;
     if (q)
         liste = liste.filter((s) => s.name.toLowerCase().includes(q.toLowerCase()) || s.ip.includes(q));
@@ -38,7 +38,7 @@ export default async function Serveurs({ searchParams }) {
     if (statut)
         liste = liste.filter((s) => s.status === statut);
     if (env)
-        liste = liste.filter((s) => s.environment === env);
+        liste = liste.filter((s) => s.environments.includes(env));
     if (tri && TRIS[tri])
         liste = liste.toSorted(TRIS[tri]);
     const peutEcrire = peut(session.role, "serveurs:ecrire");
@@ -153,7 +153,7 @@ export default async function Serveurs({ searchParams }) {
                           </Link>
                           <form action={supprimerServeur}>
                             <input type="hidden" name="id" value={s.id}/>
-                            <BoutonConfirmer libelle="Supprimer" message={`Supprimer le serveur ${s.name} ? Cette action est définitive.`}/>
+                            <BoutonConfirmer libelle="Supprimer" message={`Supprimer le serveur ${s.name} ? Ses applications, mesures, seuils et alertes seront aussi supprimés.`}/>
                           </form>
                         </div>)}
                     </td>

@@ -9,8 +9,8 @@ import { requireUser } from "@/lib/auth";
 import { peut } from "@/lib/roles";
 import { ENVIRONNEMENTS, LIBELLES_ENV, STATUTS_APPLICATION } from "@/lib/types";
 export const metadata = { title: "Applications" };
-const LIBELLES_STATUT = { running: "En marche", stopped: "Arrêté", deploying: "Déploiement", failed: "Échec" };
-export default async function Applications({ searchParams }) {
+const LIBELLES_STATUT: any = { running: "En marche", stopped: "Arrêté", deploying: "Déploiement", failed: "Échec" };
+export default async function Applications({ searchParams }: any) {
     const session = await requireUser();
     const { q, serveur, env, statut } = await searchParams;
     let applications;
@@ -22,7 +22,7 @@ export default async function Applications({ searchParams }) {
             return <ApiHorsService message={e.message}/>;
         throw e;
     }
-    const serveurs = [...new Set(applications.map((a) => a.server?.name).filter((nom) => Boolean(nom)))].sort();
+    const serveurs = [...new Set<any>(applications.map((a) => a.server?.name).filter((nom) => Boolean(nom)))].sort();
     let liste = applications;
     if (q)
         liste = liste.filter((a) => a.name.toLowerCase().includes(q.toLowerCase()));

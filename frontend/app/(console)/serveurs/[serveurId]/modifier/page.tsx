@@ -5,7 +5,7 @@ import FormulaireServeur from "@/components/FormulaireServeur";
 import { ApiError, apiProjets, apiServeurs } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 export const metadata = { title: "Modifier un serveur" };
-export default async function ModifierServeur({ params }) {
+export default async function ModifierServeur({ params }: any) {
     const session = await requireRole("admin", "devops");
     const { serveurId } = await params;
     let serveur, projets;

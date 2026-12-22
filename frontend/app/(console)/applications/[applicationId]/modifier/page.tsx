@@ -6,7 +6,7 @@ import { ApiError, apiApplications, apiProjets, apiServeurs } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import { optionsEnvironnements } from "@/lib/options";
 export const metadata = { title: "Modifier une application" };
-export default async function ModifierApplication({ params }) {
+export default async function ModifierApplication({ params }: any) {
     const session = await requireRole("admin", "devops");
     const { applicationId } = await params;
     let application, serveurs, projets;
