@@ -16,7 +16,7 @@ const ICONES = {
     seuils: SlidersHorizontal,
     utilisateurs: Users,
 };
-export default function BarreLaterale({ role, nbAlertes, ouverte, onNavigation, }) {
+export default function BarreLaterale({ role, nbAlertes, ouverte, onNavigation, }: any) {
     const pathname = usePathname();
     return (<>
       {ouverte && <div className="voile" onClick={onNavigation} aria-hidden="true"/>}

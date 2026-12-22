@@ -13,7 +13,7 @@ function initiales(nom) {
         .join("")
         .toUpperCase();
 }
-export default function MenuUtilisateur({ utilisateur }) {
+export default function MenuUtilisateur({ utilisateur }: any) {
     const [ouvert, setOuvert] = useState(false);
     const conteneur = useRef(null);
     useEffect(() => {

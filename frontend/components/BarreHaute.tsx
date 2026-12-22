@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import MenuUtilisateur from "@/components/MenuUtilisateur";
 import { trouverPage } from "@/lib/navigation";
-export default function BarreHaute({ utilisateur, nbAlertes, onMenu }) {
+export default function BarreHaute({ utilisateur, nbAlertes, onMenu }: any) {
     const page = trouverPage(usePathname());
     return (<header className="barre-haute">
       <button type="button" className="btn btn-light btn-sm d-lg-none" aria-label="Ouvrir la navigation" onClick={onMenu}>
