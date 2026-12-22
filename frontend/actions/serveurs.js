@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { ApiError, apiServeurs } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import { entierPositif, texte, valeursDe } from "@/lib/formulaires";
-import { ENVIRONNEMENTS, STATUTS_SERVEUR } from "@/lib/types";
-const CHAMPS = ["name", "provider", "region", "ip", "cpu", "ram", "storage", "environment", "status", "projectId"];
+import { STATUTS_SERVEUR } from "@/lib/types";
+const CHAMPS = ["name", "provider", "region", "ip", "cpu", "ram", "storage", "status", "projectId"];
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
 function valider(v) {
     if (v.name.length < 2)
@@ -22,8 +22,6 @@ function valider(v) {
         return "La mémoire (Go) doit être un entier positif.";
     if (!entierPositif(v.storage))
         return "Le stockage (Go) doit être un entier positif.";
-    if (!ENVIRONNEMENTS.some((e) => e === v.environment))
-        return "Choisis un environnement.";
     if (!STATUTS_SERVEUR.some((s) => s === v.status))
         return "Choisis un statut.";
     return null;
@@ -44,7 +42,6 @@ export async function enregistrerServeur(prevState, formData) {
         cpu: Number(valeurs.cpu),
         ram: Number(valeurs.ram),
         storage: Number(valeurs.storage),
-        environment: valeurs.environment,
         status: valeurs.status,
         projectId: valeurs.projectId ? Number(valeurs.projectId) : null,
     };

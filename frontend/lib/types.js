@@ -5,6 +5,7 @@ export const LIBELLES_ENV = {
     dev: "Développement",
     staging: "Préproduction",
     prod: "Production",
+    none: "Non défini",
 };
 export const STATUTS_SERVEUR = ["running", "stopped", "maintenance", "error"];
 export const GRAVITES = ["info", "warning", "critical"];

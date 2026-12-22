@@ -1,6 +1,5 @@
 import { Check, Minus } from "lucide-react";
 import EnTetePage from "@/components/EnTetePage";
-import FormulaireProfil from "@/components/FormulaireProfil";
 import { requireUser } from "@/lib/auth";
 import { DROITS, LIBELLES_ROLES, TOUS_LES_DROITS, peut } from "@/lib/roles";
 export const metadata = { title: "Profil" };
@@ -30,6 +29,6 @@ export default async function Profil() {
           </ul>
         </div>
       </div>
-      <FormulaireProfil fullName={session.fullName}/>
+      <p className="text-secondary">La modification du profil n’est pas encore disponible.</p>
     </>);
 }

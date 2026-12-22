@@ -46,36 +46,68 @@ export const apiAuth = {
     inscription: (corps) => appel("/auth/signup", { methode: "POST", corps }),
     connexion: (corps) => appel("/auth/signin", { methode: "POST", corps }),
 };
+// Adaptation au back-end : les pages gardent leurs formats, les conversions se font ici.
+// Un serveur n'a pas d'environnement côté API : on le déduit de ses applications ("none" sinon).
+const avecEnv = (s) => ({ ...s, environment: s.applications?.find((a) => a.environment)?.environment ?? "none" });
+// L'API n'accepte ni environment, ni projectId = null sur un serveur.
+const corpsServeur = ({ environment, projectId, ...reste }) => ({ ...reste, ...(projectId ? { projectId } : {}) });
+// Statuts d'application : l'interface dit deploying/failed, l'API dit maintenance/error.
+const VERS_API = { deploying: "maintenance", failed: "error" };
+const VERS_UI = { maintenance: "deploying", error: "failed" };
+const corpsApplication = (c) => ({ ...c, status: VERS_API[c.status] ?? c.status });
+
 export const apiServeurs = {
-    tous: (token) => appel("/servers", { token }),
-    parId: (id, token) => appel(`/servers/${id}`, { token }),
+    tous: async (token) => (await appel("/servers", { token })).map(avecEnv),
+    parId: async (id, token) => avecEnv(await appel(`/servers/${id}`, { token })),
     mesures: (id, plage, token) => appel(`/servers/${id}/metrics?range=${plage}`, { token }),
-    creer: (corps, token) => appel("/servers", { methode: "POST", corps, token }),
-    modifier: (id, corps, token) => appel(`/servers/${id}`, { methode: "PATCH", corps, token }),
+    creer: (corps, token) => appel("/servers", { methode: "POST", corps: corpsServeur(corps), token }),
+    modifier: (id, corps, token) => appel(`/servers/${id}`, { methode: "PATCH", corps: corpsServeur(corps), token }),
     supprimer: (id, token) => appel(`/servers/${id}`, { methode: "DELETE", token }),
 };
+// Ajoute l'environnement du serveur aux objets qui n'ont que { id, name }.
+async function completerServeurs(liste, token) {
+    const serveurs = await apiServeurs.tous(token);
+    return liste.map((x) => (x.server ? { ...x, server: { ...x.server, environment: serveurs.find((s) => s.id === x.server.id)?.environment ?? "none" } } : x));
+}
+const versUi = (a) => ({ ...a, status: VERS_UI[a.status] ?? a.status });
 export const apiApplications = {
-    toutes: (token) => appel("/applications", { token }),
-    parId: (id, token) => appel(`/applications/${id}`, { token }),
-    creer: (corps, token) => appel("/applications", { methode: "POST", corps, token }),
-    modifier: (id, corps, token) => appel(`/applications/${id}`, { methode: "PATCH", corps, token }),
+    toutes: async (token) => completerServeurs((await appel("/applications", { token })).map(versUi), token),
+    parId: async (id, token) => versUi(await appel(`/applications/${id}`, { token })),
+    creer: (corps, token) => appel("/applications", { methode: "POST", corps: corpsApplication(corps), token }),
+    modifier: (id, corps, token) => appel(`/applications/${id}`, { methode: "PATCH", corps: corpsApplication(corps), token }),
     supprimer: (id, token) => appel(`/applications/${id}`, { methode: "DELETE", token }),
 };
+// L'API renvoie les projets sans leurs environnements ni le nombre de serveurs.
+async function completerProjets(projets, token) {
+    const [envs, serveurs] = await Promise.all([appel("/environments", { token }), appel("/servers", { token })]);
+    return projets.map((p) => ({
+        ...p,
+        environments: envs.filter((e) => e.project?.id === p.id),
+        serversCount: serveurs.filter((s) => s.project?.id === p.id).length,
+    }));
+}
+const sansEquipeNulle = ({ teamId, ...reste }) => ({ ...reste, ...(teamId ? { teamId } : {}) });
 export const apiProjets = {
-    tous: (token) => appel("/projects", { token }),
-    parId: (id, token) => appel(`/projects/${id}`, { token }),
-    creer: (corps, token) => appel("/projects", { methode: "POST", corps, token }),
-    modifier: (id, corps, token) => appel(`/projects/${id}`, { methode: "PATCH", corps, token }),
+    tous: async (token) => completerProjets(await appel("/projects", { token }), token),
+    parId: async (id, token) => (await completerProjets([await appel(`/projects/${id}`, { token })], token))[0],
+    creer: (corps, token) => appel("/projects", { methode: "POST", corps: sansEquipeNulle(corps), token }),
+    modifier: (id, corps, token) => appel(`/projects/${id}`, { methode: "PATCH", corps: sansEquipeNulle(corps), token }),
     supprimer: (id, token) => appel(`/projects/${id}`, { methode: "DELETE", token }),
-    ajouterEnvironnement: (id, corps, token) => appel(`/projects/${id}/environments`, { methode: "POST", corps, token }),
+    ajouterEnvironnement: (id, corps, token) => appel("/environments", { methode: "POST", corps: { ...corps, projectId: Number(id) }, token }),
     supprimerEnvironnement: (envId, token) => appel(`/environments/${envId}`, { methode: "DELETE", token }),
 };
+// L'API remplace toute la liste des membres (memberIds).
+async function changerMembres(id, transformer, token) {
+    const equipe = await appel(`/teams/${id}`, { token });
+    const memberIds = transformer(equipe.members.map((m) => m.id));
+    return appel(`/teams/${id}`, { methode: "PATCH", corps: { memberIds }, token });
+}
 export const apiEquipes = {
     toutes: (token) => appel("/teams", { token }),
     creer: (corps, token) => appel("/teams", { methode: "POST", corps, token }),
     supprimer: (id, token) => appel(`/teams/${id}`, { methode: "DELETE", token }),
-    ajouterMembre: (id, userId, token) => appel(`/teams/${id}/members`, { methode: "POST", corps: { userId }, token }),
-    retirerMembre: (id, userId, token) => appel(`/teams/${id}/members/${userId}`, { methode: "DELETE", token }),
+    ajouterMembre: (id, userId, token) => changerMembres(id, (ids) => [...new Set([...ids, Number(userId)])], token),
+    retirerMembre: (id, userId, token) => changerMembres(id, (ids) => ids.filter((x) => x !== Number(userId)), token),
 };
 export const apiSeuils = {
     tous: (token) => appel("/alert-rules", { token }),
@@ -86,12 +118,12 @@ export const apiSeuils = {
 };
 export const apiComptes = {
     tous: (token) => appel("/users", { token }),
-    changerRole: (id, role, token) => appel(`/users/${id}/role`, { methode: "PATCH", corps: { role }, token }),
+    changerRole: (id, role, token) => appel(`/users/${id}`, { methode: "PATCH", corps: { role }, token }),
     supprimer: (id, token) => appel(`/users/${id}`, { methode: "DELETE", token }),
     modifierProfil: (corps, token) => appel("/users/me", { methode: "PATCH", corps, token }),
 };
 export const apiAlertes = {
-    toutes: (token) => appel("/alerts", { token }),
+    toutes: async (token) => completerServeurs(await appel("/alerts", { token }), token),
     acquitter: (id, token) => appel(`/alerts/${id}/acknowledge`, { methode: "PATCH", token }),
     resoudre: (id, token) => appel(`/alerts/${id}/resolve`, { methode: "PATCH", token }),
 };

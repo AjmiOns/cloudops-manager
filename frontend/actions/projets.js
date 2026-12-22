@@ -11,6 +11,8 @@ export async function enregistrerProjet(prevState, formData) {
     const valeurs = valeursDe(formData, ["name", "description", "teamId"]);
     if (valeurs.name.length < 2)
         return { erreur: "Le nom du projet est obligatoire (2 caractères minimum).", valeurs };
+    if (!valeurs.description)
+        return { erreur: "La description est obligatoire.", valeurs };
     const corps = {
         name: valeurs.name,
         description: valeurs.description,
