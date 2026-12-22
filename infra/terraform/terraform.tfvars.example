@@ -1,0 +1,23 @@
+# Copie ce fichier en terraform.tfvars (ignoré par git) puis adapte.
+
+project           = "cloudops"
+region            = "us-east-1"
+availability_zone = "us-east-1a"
+
+# Qui est responsable de quel module : remplace par vos prénoms ou pseudos GitHub.
+owners = {
+  network   = "dev3"
+  artifacts = "dev3"
+  database  = "dev3"
+  backend   = "dev2"
+  frontend  = "dev1"
+  edge      = "dev1"
+}
+
+# HTTPS sans nom de domaine : CloudFront fournit un certificat *.cloudfront.net.
+enable_cloudfront      = true
+restrict_to_cloudfront = true
+
+# Chaque membre passe son interrupteur à true quand son travail est prêt, puis relance `terraform apply`.
+enable_database = false
+enable_backend  = false

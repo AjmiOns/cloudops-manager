@@ -1,0 +1,33 @@
+#!/bin/bash
+# Journal : /var/log/cloudops-init.log
+set -euxo pipefail
+exec > >(tee -a /var/log/cloudops-init.log) 2>&1
+
+dnf install -y docker xfsprogs
+systemctl enable --now docker
+
+# Le disque de données (volume EBS attaché) apparaît comme /dev/nvme1n1 sur les instances t3.
+DEV=/dev/nvme1n1
+for i in $(seq 1 60); do
+  [ -b "$DEV" ] && break
+  sleep 2
+done
+[ -b "$DEV" ]
+
+# Formater seulement si le disque est vierge : les données survivent aux remplacements d'instance.
+if ! blkid "$DEV"; then
+  mkfs -t xfs "$DEV"
+fi
+mkdir -p /data/pg
+mount "$DEV" /data/pg
+echo "$DEV /data/pg xfs defaults,nofail 0 2" >> /etc/fstab
+
+docker run -d --name postgres --restart unless-stopped -p 5432:5432 \
+  -e POSTGRES_DB="${db_name}" \
+  -e POSTGRES_USER="${db_user}" \
+  -e POSTGRES_PASSWORD="${db_password}" \
+  -e PGDATA=/var/lib/postgresql/data/pgdata \
+  -v /data/pg:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+echo "PostgreSQL démarré."

@@ -1,0 +1,34 @@
+#!/bin/bash
+# Exécuté une seule fois par cloud-init au premier démarrage.
+# Journal : /var/log/cloudops-init.log (suivre avec : sudo tail -f /var/log/cloudops-init.log)
+set -euxo pipefail
+exec > >(tee -a /var/log/cloudops-init.log) 2>&1
+
+dnf install -y docker unzip
+systemctl enable --now docker
+
+# Code source depuis S3 (droits fournis par le LabInstanceProfile)
+install -d /opt/cloudops/src
+cd /opt/cloudops
+aws s3 cp "s3://${bucket}/${key}" app.zip --region "${region}"
+unzip -q -o app.zip -d src
+
+docker network create cloudops || true
+
+%{ if use_mock_api ~}
+# Pas encore de back-end réel : l'API factice tourne à côté du frontend.
+docker run -d --name mock-api --restart unless-stopped --network cloudops \
+  -v /opt/cloudops/src/scripts:/s:ro node:22-alpine node /s/mock-api.mjs
+%{ endif ~}
+
+# Compilation de l'image (Next.js télécharge les polices Google : accès Internet requis)
+docker build -t cloudops-frontend /opt/cloudops/src
+
+# Le port 80 de l'instance est celui qu'interroge CloudFront.
+docker run -d --name frontend --restart unless-stopped --network cloudops -p 80:3000 \
+  -e API_URL="${api_url}" \
+  -e JWT_SECRET="${jwt_secret}" \
+  -e COOKIE_SECURE="${cookie_secure}" \
+  cloudops-frontend
+
+echo "Frontend démarré."
