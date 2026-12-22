@@ -1,0 +1,12 @@
+# Chaque dossier a un responsable : GitHub lui demande automatiquement la relecture des pull requests.
+# Remplace @pseudo-devN par les vrais pseudos GitHub.
+
+/infra/terraform/modules/frontend/   @pseudo-dev1
+/infra/terraform/modules/edge/       @pseudo-dev1
+/infra/terraform/modules/backend/    @pseudo-dev2
+/infra/terraform/modules/database/   @pseudo-dev3
+/infra/terraform/modules/network/    @pseudo-dev3
+/infra/terraform/modules/artifacts/  @pseudo-dev3
+
+/frontend/                           @pseudo-dev1
+/backend/                            @pseudo-dev2 @pseudo-dev3

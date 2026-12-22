@@ -1,0 +1,33 @@
+#!/bin/bash
+# Journal : /var/log/cloudops-init.log
+set -euxo pipefail
+exec > >(tee -a /var/log/cloudops-init.log) 2>&1
+
+dnf install -y docker unzip
+systemctl enable --now docker
+
+install -d /opt/cloudops/src
+cd /opt/cloudops
+aws s3 cp "s3://${bucket}/${key}" app.zip --region "${region}"
+unzip -q -o app.zip -d src
+
+# Variables d'environnement du backend : adapter les noms à backend/.env.example.
+cat > /opt/cloudops/backend.env <<'ENVEOF'
+NODE_ENV=production
+PORT=3001
+DB_HOST=${db_host}
+DB_PORT=5432
+DB_USER=${db_user}
+DB_PASSWORD=${db_password}
+DB_NAME=${db_name}
+JWT_SECRET=${jwt_secret}
+JWT_EXPIRES_IN=7d
+METRICS_INTERVAL_SECONDS=${metrics_interval}
+ENVEOF
+chmod 600 /opt/cloudops/backend.env
+
+docker build -t cloudops-backend /opt/cloudops/src
+docker run -d --name backend --restart unless-stopped \
+  --env-file /opt/cloudops/backend.env -p 3001:3001 cloudops-backend
+
+echo "Backend démarré."

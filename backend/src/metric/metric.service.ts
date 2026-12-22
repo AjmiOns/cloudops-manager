@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import { Interval } from '@nestjs/schedule';
 import { MetricEntity } from './entities/metric.entity.js';
 import { ServerEntity } from '../server/entities/server.entity.js';
 import { ApplicationEntity } from '../application/entities/application.entity.js';
@@ -70,7 +70,7 @@ export class MetricService {
     return this.buildBuckets(metrics, windowStart, stepMs, spec.points);
   }
 
-  @Cron(CronExpression.EVERY_MINUTE)
+  @Interval(Number(process.env.METRICS_INTERVAL_MS) || 15000)
   async generateRandomMetrics() {
     const servers = await this.serverRepo.find();
     if (servers.length === 0) return;

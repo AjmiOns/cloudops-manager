@@ -56,6 +56,14 @@ export class AlertService {
       const value =
         rule.metricType === 'cpu' ? metric.cpuUsage : metric.ramUsage;
       if (value > rule.threshold) {
+        // Un seul incident ouvert par règle, pour ne pas inonder l'historique.
+        const ouverte = await this.alertRepo.findOne({
+          where: [
+            { rule: { id: rule.id }, status: 'active' },
+            { rule: { id: rule.id }, status: 'acknowledged' },
+          ],
+        });
+        if (ouverte) continue;
         const label = rule.metricType === 'cpu' ? 'CPU' : 'Mémoire';
         const alert = this.alertRepo.create({
           message: `${label} au-dessus de ${rule.threshold} % (mesure : ${value} %)`,

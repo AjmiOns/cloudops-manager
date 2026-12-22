@@ -246,3 +246,19 @@ h1, h2, h3, h4, h5, h6, .display-5, .display-6 {
 /* ---------- Graphique ---------- */
 .graphique svg { display: block; touch-action: pan-y; }
 .graphique .bulle { position: absolute; top: 0.5rem; min-width: 9rem; pointer-events: none; z-index: 5; }
+
+:root {
+  --font-display: "Bricolage Grotesque";
+  --font-sans: "IBM Plex Sans";
+  --font-mono: "IBM Plex Mono";
+}
+
+/* Tableau de bord */
+.carte-stat { position: relative; overflow: hidden; box-shadow: 0 6px 20px rgb(15 44 61 / 0.07); transition: transform .15s, box-shadow .15s; }
+.carte-stat::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--brand), var(--brand-glow)); }
+.carte-stat:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(15 44 61 / 0.13); }
+.carte-stat .stat-valeur { font-size: 2.4rem; font-weight: 700; }
+.carte-anneau { box-shadow: 0 6px 20px rgb(15 44 61 / 0.07); }
+.bandeau-capacite { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; padding: 1.5rem; border-radius: 0.75rem; color: #fff; background: linear-gradient(120deg, var(--harbor), var(--brand)); }
+.bandeau-capacite span { display: block; font-size: .8rem; color: var(--harbor-ink); }
+.bandeau-capacite strong { font-family: var(--font-display), system-ui, sans-serif; font-size: 1.9rem; }
