@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,6 +12,7 @@ import { UserEntity } from './entities/user.entity.js';
 import { Roles } from './generics/role.enum.js';
 import { addUserDto } from './DTO/addUser.dto.js';
 import { loginUserDto } from './DTO/loginUser.dto.js';
+import { updateProfileDto } from './DTO/updateProfile.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -70,5 +72,39 @@ export class AuthService {
       fullName: selectedUser.fullName,
       role: selectedUser.role,
     });
+  }
+
+  async getProfile(id: number) {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`L'utilisateur ${id} n'existe pas.`);
+    }
+    return this.buildView(user);
+  }
+
+  async updateProfile(id: number, dto: updateProfileDto) {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`L'utilisateur ${id} n'existe pas.`);
+    }
+
+    if (dto.fullName !== undefined) {
+      user.fullName = dto.fullName;
+    }
+    if (dto.password !== undefined) {
+      user.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    await this.userRepo.save(user);
+    return this.buildView(user);
+  }
+
+  private buildView(user: UserEntity) {
+    return {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+    };
   }
 }
