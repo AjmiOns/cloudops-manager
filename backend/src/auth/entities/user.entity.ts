@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { Roles } from '../generics/role.enum.js';
 
 @Entity('users')
@@ -23,4 +23,7 @@ export class UserEntity {
     enum: Roles,
   })
   role: Roles;
+
+  @CreateDateColumn()
+  createdAt: Date;
 }
