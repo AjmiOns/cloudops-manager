@@ -41,7 +41,7 @@ export default function FormulaireSeuil({ serveurs, seuil }) {
         </Champ>
         <Champ label="Serveur concerné" id="serverId" className="col-md-6 mb-4">
           <select className="form-select" id="serverId" name="serverId" defaultValue={v.serverId ?? ""}>
-            <option value="">Tous les serveurs</option>
+            <option value="">Choisis un serveur</option>
             {serveurs.map((s) => (<option key={s.id} value={s.id}>
                 {s.name}
               </option>))}

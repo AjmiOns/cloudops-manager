@@ -57,13 +57,7 @@ export default function FormulaireServeur({ projets, serveur }) {
         <Champ label="Stockage (Go)" id="storage" className="col-md-4 mb-3">
           <input className="form-control" id="storage" name="storage" type="number" min={1} defaultValue={v.storage}/>
         </Champ>
-        <Champ label="Environnement" id="environment" className="col-md-6 mb-3">
-          <select className="form-select" id="environment" name="environment" defaultValue={v.environment}>
-            {ENVIRONNEMENTS.map((e) => (<option key={e} value={e}>
-                {LIBELLES_ENV[e]}
-              </option>))}
-          </select>
-        </Champ>
+        
         <Champ label="Statut" id="status" className="col-md-6 mb-3">
           <select className="form-select" id="status" name="status" defaultValue={v.status}>
             {STATUTS_SERVEUR.map((s) => (<option key={s} value={s}>

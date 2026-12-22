@@ -14,6 +14,8 @@ function valider(v) {
         return "Le seuil est un pourcentage entre 1 et 100.";
     if (!GRAVITES.some((g) => g === v.severity))
         return "Choisis une gravité.";
+    if (!v.serverId)
+        return "Choisis le serveur concerné.";
     return null;
 }
 export async function enregistrerSeuil(prevState, formData) {
