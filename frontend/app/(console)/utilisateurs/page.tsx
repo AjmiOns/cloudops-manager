@@ -9,7 +9,7 @@ import { dateCourte } from "@/lib/format";
 import { LIBELLES_ROLES } from "@/lib/roles";
 export const metadata = { title: "Utilisateurs" };
 const ROLES_API = ["ADMIN", "DEVOPS", "VIEWER"];
-export default async function Utilisateurs({ searchParams }) {
+export default async function Utilisateurs({ searchParams }: any) {
     const session = await requireRole("admin");
     const { erreur } = await searchParams;
     let comptes;
