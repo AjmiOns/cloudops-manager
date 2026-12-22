@@ -1,4 +1,4 @@
-export default function CarteStat({ titre, valeur, icone: Icone, ton = "defaut", children, }) {
+export default function CarteStat({ titre, valeur, icone: Icone, ton = "defaut", children, }: any) {
     return (<div className="card carte-stat h-100">
       <div className="d-flex justify-content-between align-items-start gap-3">
         <p className="text-secondary small mb-0">{titre}</p>

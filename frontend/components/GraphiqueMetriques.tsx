@@ -8,7 +8,7 @@ const estClient = () => true;
 const estServeur = () => false;
 const abonnement = () => () => { };
 /** Courbes CPU / RAM en SVG pur (aucune dépendance), avec ligne de seuil et infobulle au survol. */
-export default function GraphiqueMetriques({ points, seuil, hauteur = 280, }) {
+export default function GraphiqueMetriques({ points, seuil, hauteur = 280, }: any) {
     const conteneur = useRef(null);
     const [largeur, setLargeur] = useState(640);
     const [survol, setSurvol] = useState(null);
