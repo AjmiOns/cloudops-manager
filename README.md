@@ -316,5 +316,5 @@ or a field changes.
 
 ## Authors
 
-- **AjmiOns** — frontend (Next.js, session, UI, charts)
+- **AjmiOns** — frontend (Next.js, TypeScript migration, session, UI, dashboard and charts), Docker Compose integration, demo data
 - **hamza05-dot** — backend (NestJS, TypeORM, JWT, guards, cron, Docker)
