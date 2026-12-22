@@ -1,6 +1,6 @@
 import FlottePreview from "@/components/FlottePreview";
 import LogoMark from "@/components/LogoMark";
-export default function AuthLayout({ children }) {
+export default function AuthLayout({ children }: any) {
     return (<div className="auth-grille">
       <section className="panneau-auth d-none d-lg-flex">
         <div className="d-flex align-items-center gap-2">

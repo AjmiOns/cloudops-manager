@@ -4,7 +4,7 @@ import { connexion } from "@/actions/auth";
 import FormulaireAuth from "@/components/FormulaireAuth";
 import { getSession } from "@/lib/auth";
 export const metadata = { title: "Connexion" };
-export default async function Login({ searchParams }) {
+export default async function Login({ searchParams }: any) {
     if (await getSession())
         redirect("/");
     const { suite } = await searchParams;
