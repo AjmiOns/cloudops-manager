@@ -7,7 +7,7 @@ export class ApiError extends Error {
     }
 }
 // Une seule fonction pour tous les appels vers l'API.
-async function appel(chemin, { methode = "GET", corps, token } = {}) {
+async function appel(chemin, { methode = "GET", corps, token }: any = {}) {
     let reponse;
     try {
         reponse = await fetch(BASE + chemin, {
@@ -48,9 +48,9 @@ export const apiAuth = {
 };
 // Adaptation au back-end : les pages gardent leurs formats, les conversions se font ici.
 // Un serveur n'a pas d'environnement côté API : on le déduit de ses applications ("none" sinon).
-const avecEnv = (s) => ({ ...s, environment: s.applications?.find((a) => a.environment)?.environment ?? "none" });
+const avecEnv = (s) => ({ ...s, environment: s.applications?.find((a) => a.environment)?.environment ?? "none", environments: (s.applications ?? []).map((a) => a.environment) });
 // L'API n'accepte ni environment, ni projectId = null sur un serveur.
-const corpsServeur = ({ environment, projectId, ...reste }) => ({ ...reste, ...(projectId ? { projectId } : {}) });
+const corpsServeur = ({ environment, ...reste }) => reste;
 // Statuts d'application : l'interface dit deploying/failed, l'API dit maintenance/error.
 const VERS_API = { deploying: "maintenance", failed: "error" };
 const VERS_UI = { maintenance: "deploying", error: "failed" };
@@ -62,7 +62,7 @@ export const apiServeurs = {
     mesures: (id, plage, token) => appel(`/servers/${id}/metrics?range=${plage}`, { token }),
     creer: (corps, token) => appel("/servers", { methode: "POST", corps: corpsServeur(corps), token }),
     modifier: (id, corps, token) => appel(`/servers/${id}`, { methode: "PATCH", corps: corpsServeur(corps), token }),
-    supprimer: (id, token) => appel(`/servers/${id}`, { methode: "DELETE", token }),
+    supprimer: (id, token) => appel(`/servers/${id}?force=true`, { methode: "DELETE", token }),
 };
 // Ajoute l'environnement du serveur aux objets qui n'ont que { id, name }.
 async function completerServeurs(liste, token) {
@@ -86,15 +86,15 @@ async function completerProjets(projets, token) {
         serversCount: serveurs.filter((s) => s.project?.id === p.id).length,
     }));
 }
-const sansEquipeNulle = ({ teamId, ...reste }) => ({ ...reste, ...(teamId ? { teamId } : {}) });
 export const apiProjets = {
     tous: async (token) => completerProjets(await appel("/projects", { token }), token),
     parId: async (id, token) => (await completerProjets([await appel(`/projects/${id}`, { token })], token))[0],
-    creer: (corps, token) => appel("/projects", { methode: "POST", corps: sansEquipeNulle(corps), token }),
-    modifier: (id, corps, token) => appel(`/projects/${id}`, { methode: "PATCH", corps: sansEquipeNulle(corps), token }),
-    supprimer: (id, token) => appel(`/projects/${id}`, { methode: "DELETE", token }),
+    creer: (corps, token) => appel("/projects", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/projects/${id}`, { methode: "PATCH", corps, token }),
+    supprimer: (id, token) => appel(`/projects/${id}?force=true`, { methode: "DELETE", token }),
     ajouterEnvironnement: (id, corps, token) => appel("/environments", { methode: "POST", corps: { ...corps, projectId: Number(id) }, token }),
-    supprimerEnvironnement: (envId, token) => appel(`/environments/${envId}`, { methode: "DELETE", token }),
+    modifierEnvironnement: (envId, corps, token) => appel(`/environments/${envId}`, { methode: "PATCH", corps, token }),
+    supprimerEnvironnement: (envId, token) => appel(`/environments/${envId}?force=true`, { methode: "DELETE", token }),
 };
 // L'API remplace toute la liste des membres (memberIds).
 async function changerMembres(id, transformer, token) {
@@ -105,6 +105,7 @@ async function changerMembres(id, transformer, token) {
 export const apiEquipes = {
     toutes: (token) => appel("/teams", { token }),
     creer: (corps, token) => appel("/teams", { methode: "POST", corps, token }),
+    modifier: (id, corps, token) => appel(`/teams/${id}`, { methode: "PATCH", corps, token }),
     supprimer: (id, token) => appel(`/teams/${id}`, { methode: "DELETE", token }),
     ajouterMembre: (id, userId, token) => changerMembres(id, (ids) => [...new Set([...ids, Number(userId)])], token),
     retirerMembre: (id, userId, token) => changerMembres(id, (ids) => ids.filter((x) => x !== Number(userId)), token),
@@ -114,7 +115,7 @@ export const apiSeuils = {
     parId: (id, token) => appel(`/alert-rules/${id}`, { token }),
     creer: (corps, token) => appel("/alert-rules", { methode: "POST", corps, token }),
     modifier: (id, corps, token) => appel(`/alert-rules/${id}`, { methode: "PATCH", corps, token }),
-    supprimer: (id, token) => appel(`/alert-rules/${id}`, { methode: "DELETE", token }),
+    supprimer: (id, token) => appel(`/alert-rules/${id}?force=true`, { methode: "DELETE", token }),
 };
 export const apiComptes = {
     tous: (token) => appel("/users", { token }),
