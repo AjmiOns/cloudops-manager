@@ -56,7 +56,7 @@ export default async function Seuils() {
                         </Link>
                         <form action={supprimerSeuil}>
                           <input type="hidden" name="id" value={s.id}/>
-                          <BoutonConfirmer libelle="Supprimer" message="Supprimer ce seuil d'alerte ?"/>
+                          <BoutonConfirmer libelle="Supprimer" message="Supprimer ce seuil et l'historique de ses alertes ?"/>
                         </form>
                       </div>
                     </td>

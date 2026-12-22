@@ -5,7 +5,7 @@ import FormulaireSeuil from "@/components/FormulaireSeuil";
 import { ApiError, apiServeurs, apiSeuils } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 export const metadata = { title: "Modifier un seuil" };
-export default async function ModifierSeuil({ params }) {
+export default async function ModifierSeuil({ params }: any) {
     const session = await requireRole("admin", "devops");
     const { seuilId } = await params;
     let seuil, serveurs;

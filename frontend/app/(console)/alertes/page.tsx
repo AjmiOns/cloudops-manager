@@ -11,7 +11,7 @@ import { GRAVITES, LIBELLES_ENV, STATUTS_ALERTE } from "@/lib/types";
 export const metadata = { title: "Alertes" };
 const LIBELLES_GRAVITE = { info: "Info", warning: "Avertissement", critical: "Critique" };
 const LIBELLES_STATUT = { active: "Active", acknowledged: "Acquittée", resolved: "Résolue" };
-export default async function Alertes({ searchParams }) {
+export default async function Alertes({ searchParams }: any) {
     const session = await requireUser();
     const { gravite, statut } = await searchParams;
     let alertes;

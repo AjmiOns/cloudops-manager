@@ -1,5 +1,5 @@
 "use client";
-export default function Error({ error, retry }) {
+export default function Error({ error, retry }: any) {
     return (<div className="alert alert-danger">
       <p className="fw-semibold mb-1">Impossible d&apos;afficher les alertes.</p>
       <p className="small">{error.message}</p>
