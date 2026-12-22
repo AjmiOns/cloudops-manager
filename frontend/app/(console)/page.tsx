@@ -9,6 +9,7 @@ import EnTetePage from "@/components/EnTetePage";
 import GraphiqueMetriques from "@/components/GraphiqueMetriques";
 import RafraichissementAuto from "@/components/RafraichissementAuto";
 import SegmentsLiens from "@/components/SegmentsLiens";
+import StatsAvancees from "@/components/StatsAvancees";
 import { ApiError, apiAlertes, apiMetriques, apiServeurs } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { ilYa, pourcent } from "@/lib/format";
@@ -26,7 +27,7 @@ function lien(env, plage) {
     const texte = q.toString();
     return texte ? `/?${texte}` : "/";
 }
-export default async function Dashboard({ searchParams }) {
+export default async function Dashboard({ searchParams }: any) {
     const session = await requireUser();
     const { env, plage } = await searchParams;
     const environnement = ENVIRONNEMENTS.find((e) => e === env) ?? "";
@@ -45,7 +46,7 @@ export default async function Dashboard({ searchParams }) {
             return <ApiHorsService message={e.message}/>;
         throw e;
     }
-    const perimetre = environnement ? serveurs.filter((s) => s.environment === environnement) : serveurs;
+    const perimetre = environnement ? serveurs.filter((s) => s.environments.includes(environnement)) : serveurs;
     const ids = new Set(perimetre.map((s) => s.id));
     const alertesPerimetre = alertes.filter((a) => !environnement || (a.server && ids.has(a.server.id)));
     const actives = alertesPerimetre.filter((a) => a.status === "active");
@@ -106,6 +107,8 @@ export default async function Dashboard({ searchParams }) {
           </CarteStat>
         </div>
       </section>
+
+      <StatsAvancees serveurs={perimetre} alertes={alertesPerimetre}/>
 
       <div className="row g-4 mb-4">
         <div className="col-xl-8">
