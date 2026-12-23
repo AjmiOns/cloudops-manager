@@ -136,7 +136,7 @@ export default async function Dashboard({ searchParams }: any) {
                         {s.name}
                       </Link>
                       <span className="text-secondary" style={{ fontSize: "0.75rem" }}>
-                        {LIBELLES_ENV[s.environment]}
+                        {[...new Set<string>(s.environments.filter(Boolean))].map((e) => LIBELLES_ENV[e]).join(", ")}
                       </span>
                     </div>
                     <div className="d-grid mt-2 small" style={{ gridTemplateColumns: "2.25rem 1fr 2.75rem", columnGap: "0.75rem", rowGap: "0.4rem", alignItems: "center" }}>
