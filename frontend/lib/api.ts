@@ -128,6 +128,9 @@ export const apiAlertes = {
     acquitter: (id, token) => appel(`/alerts/${id}/acknowledge`, { methode: "PATCH", token }),
     resoudre: (id, token) => appel(`/alerts/${id}/resolve`, { methode: "PATCH", token }),
 };
+export const apiDashboard = {
+    resume: (plage, environnement, token) => appel(`/dashboard?range=${plage}${environnement ? `&environment=${environnement}` : ""}`, { token }),
+};
 export const apiMetriques = {
     // Moyenne CPU / RAM de la flotte (ou d'un environnement) sur une plage.
     moyenne: (plage, environnement, token) => appel(`/metrics/average?range=${plage}${environnement ? `&environment=${environnement}` : ""}`, { token }),
