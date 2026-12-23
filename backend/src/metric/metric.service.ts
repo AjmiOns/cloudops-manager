@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, Repository } from 'typeorm';
-import { Interval } from '@nestjs/schedule';
 import { MetricEntity } from './entities/metric.entity.js';
 import { ServerEntity } from '../server/entities/server.entity.js';
 import { ApplicationEntity } from '../application/entities/application.entity.js';
 import { AlertService } from '../alert/alert.service.js';
+import { Between, LessThan, Repository } from 'typeorm';
+import { Cron, CronExpression, Interval } from '@nestjs/schedule';
 
 const RANGE_SPEC: { [key: string]: { points: number; stepMinutes: number } } = {
   '1h': { points: 60, stepMinutes: 1 },
@@ -90,6 +90,12 @@ export class MetricService {
     for (const metric of savedMetrics) {
       await this.alertService.evaluateMetric(metric);
     }
+  }
+
+  @Cron(CronExpression.EVERY_HOUR)
+  async deleteOldMetrics() {
+    const limit = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    await this.metricRepo.delete({ timestamp: LessThan(limit) });
   }
 
   private buildBuckets(
