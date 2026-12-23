@@ -721,3 +721,6 @@ Her mock data gives every server one `environment`. The backend does not, so the
 5. **Mock data:** remove `environment` from servers and put it on each application.
 
 `Application.status` and `AlertRule.metricType` need no frontend change.
+## Dashboard
+
+`GET /dashboard?range=1h|6h|24h&environment=dev|staging|prod` (all roles, 200): returns the counters, capacity, providers, top 5 servers, 6 latest alerts and the CPU/RAM series in one response. `environment` is optional.
