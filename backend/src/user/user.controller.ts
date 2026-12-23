@@ -14,7 +14,6 @@ import type { Request } from 'express';
 import { UserService } from './user.service.js';
 import { JwtAuthGuard } from '../jwt-auth-guard/jwt-auth-guard.guard.js';
 import { JwtAdminGuard } from '../jwt-admin/jwt-admin.guard.js';
-import { updateProfileDto } from './DTO/updateProfile.dto.js';
 import { updateRoleDto } from './DTO/updateRole.dto.js';
 
 interface AuthedRequest extends Request {
@@ -25,15 +24,6 @@ interface AuthedRequest extends Request {
 @UseGuards(JwtAuthGuard)
 export class UserController {
   constructor(private userService: UserService) {}
-
-  // Déclarée avant ':id' ; accessible à tous les rôles.
-  @Patch('me')
-  async updateProfile(
-    @Body() changes: updateProfileDto,
-    @Req() request: AuthedRequest,
-  ) {
-    return await this.userService.updateProfile(request.user.id, changes);
-  }
 
   @Get()
   @UseGuards(JwtAdminGuard)

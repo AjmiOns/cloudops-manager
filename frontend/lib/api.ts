@@ -121,7 +121,7 @@ export const apiComptes = {
     tous: (token) => appel("/users", { token }),
     changerRole: (id, role, token) => appel(`/users/${id}`, { methode: "PATCH", corps: { role }, token }),
     supprimer: (id, token) => appel(`/users/${id}`, { methode: "DELETE", token }),
-    modifierProfil: (corps, token) => appel("/users/me", { methode: "PATCH", corps, token }),
+    modifierProfil: (corps, token) => appel("/auth/me", { methode: "PATCH", corps, token }),
 };
 export const apiAlertes = {
     toutes: async (token) => completerServeurs(await appel("/alerts", { token }), token),
