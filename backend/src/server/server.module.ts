@@ -25,5 +25,6 @@ import { AlertRuleEntity } from '../alert-rule/entities/alert-rule.entity.js';
   ],
   controllers: [ServerController],
   providers: [ServerService],
+  exports: [ServerService],
 })
 export class ServerModule {}

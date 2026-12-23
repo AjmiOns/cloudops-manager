@@ -2,30 +2,29 @@ import {
   IsIn,
   IsInt,
   IsNumber,
-  IsOptional,
   IsString,
   Max,
   Min,
 } from 'class-validator';
-
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class updateAlertRuleDto {
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsIn(['cpu', 'ram'])
   metricType?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsNumber()
   @Min(0)
   @Max(100)
   threshold?: number;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsIn(['info', 'warning', 'critical'])
   severity?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   serverId?: number;

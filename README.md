@@ -30,15 +30,18 @@ Compose, ready to run on a VM.
 ## Features
 
 - **Authentication**: sign-up, sign-in and sign-out. The session lasts 7 days and the user returns to the page they originally requested.
+  Emails are stored in lowercase and login is limited to 5 attempts per minute per email.
   The backend signs a JWT (`id`, `email`, `fullName`, `role`, `exp`); the frontend signs its own cookie session that carries the API token.
 - **Role-based access control**: three roles (admin, devops, viewer). Navigation, buttons and pages adapt to the role on the frontend, and
   every restricted action is checked again on the server by a NestJS guard (`JwtAuthGuard` + `JwtDevopsGuard` or `JwtAdminGuard`).
 - **Dashboard**: server and application counters, availability, a CPU and memory chart with the 90% alert threshold, the busiest servers
+  Its figures come from a single API call (`GET /dashboard`).
   and the latest alerts. Filter by environment and time range; the view refreshes itself every 15 seconds.
 - **Servers**: full CRUD via REST (`GET`, `GET :id`, `POST`, `PATCH :id`, `DELETE :id`). Searchable list (name or IP) with filters for
   provider, environment and status, sorting by CPU or memory, and a detail page with the resource history. Admins and devops can create,
   edit and delete.
 - **Monitoring**: per-server CPU/RAM history (`1h` / `6h` / `24h`), fleet average filtered by environment, availability per server.
+  Metrics are generated every 15 s (`METRICS_INTERVAL_MS`) and deleted after 7 days.
   A scheduled NestJS job (`@nestjs/schedule`) inserts one metric per server per minute; `isUp` is false when the server is stopped or in
   error.
 - **Alerts**: incident history filtered by severity and status. Acknowledge, then resolve; the sidebar counter follows. The scheduled job
@@ -224,6 +227,7 @@ cloudops-manager/
 │       ├── alert-rule/       entity only (endpoints to come)
 │       ├── application/      entity only
 │       ├── project/          entity only
+│       ├── dashboard/        entity only
 │       ├── team/             entity only
 │       ├── environment/      entity only
 │       └── main.ts           global ValidationPipe, port 3001
@@ -261,6 +265,8 @@ The full contract is in [api.md](api.md). List endpoints return plain JSON array
 | `PATCH /servers/:id` | admin, devops | Edit a server (partial body) |
 | `DELETE /servers/:id` | admin, devops | Delete a server (409 when it has applications or alert rules; `?force=true` removes them first — metrics cascade) |
 | `GET /metrics/average?range=&environment=` | all | Fleet average CPU/memory series |
+| `GET /dashboard?range=&environment=` | all | Counters, capacity, top servers, latest alerts and CPU/memory series |
+| `PATCH /auth/me` | all | Edit my own name and/or password |
 | `GET /alerts` | all | Alerts with their server (reached through `AlertRule`) |
 | `PATCH /alerts/:id/acknowledge` | admin, devops | Acknowledge an active alert (409 if not active) |
 | `PATCH /alerts/:id/resolve` | admin, devops | Resolve an alert (409 if already resolved) |
@@ -293,6 +299,7 @@ Every entity of the cahier now has endpoints — nothing is left "to define". De
 - Route protection and role checks are applied both in the proxy and in each page or action. **The API remains the source of truth for
   authorization** and enforces the same rules with guards.
 - Passwords are hashed with **bcrypt** on the backend, never stored in clear, never returned in a response.
+- Login is rate limited (`429` after 5 attempts per minute for one email), and `null` is rejected on required fields.
 - Secrets are read from environment variables (`.env`), excluded through `.gitignore`; only `.env.example` is tracked.
 
 ## Roadmap

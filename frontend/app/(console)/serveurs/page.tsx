@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supprimerServeur } from "@/actions/serveurs";
 import ApiHorsService from "@/components/ApiHorsService";
+import BandeauErreur from "@/components/BandeauErreur";
 import BadgeStatut from "@/components/BadgeStatut";
 import BarreUsage from "@/components/BarreUsage";
 import BoutonConfirmer from "@/components/BoutonConfirmer";
@@ -19,7 +20,7 @@ const TRIS = {
 };
 export default async function Serveurs({ searchParams }: any) {
     const session = await requireUser();
-    const { q, fournisseur, statut, env, tri } = await searchParams;
+    const { erreur, q, fournisseur, statut, env, tri } = await searchParams;
     let serveurs;
     try {
         serveurs = await apiServeurs.tous(session.apiToken);
@@ -47,6 +48,7 @@ export default async function Serveurs({ searchParams }: any) {
               Ajouter un serveur
             </Link>)}/>
 
+      <BandeauErreur message={erreur}/>
       {/* Formulaire GET : les filtres deviennent ?q=…&statut=… dans l'URL */}
       <div className="card card-body mb-4">
         <form className="row g-2 align-items-end">
@@ -137,7 +139,7 @@ export default async function Serveurs({ searchParams }: any) {
                     </td>
                     <td className="font-monospace small">{s.ip}</td>
                     <td>
-                      <span className="etiquette-env">{LIBELLES_ENV[s.environment]}</span>
+                      {[...new Set<string>(s.environments.filter(Boolean))].map((e) => (<span key={e} className="etiquette-env me-1">{LIBELLES_ENV[e]}</span>))}
                     </td>
                     <td>
                       <BadgeStatut statut={s.status}/>

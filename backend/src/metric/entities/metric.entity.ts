@@ -1,7 +1,7 @@
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { ServerEntity } from '../../server/entities/server.entity.js';
-
+import { Column, Entity, Index, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 @Entity('metrics')
+@Index(['server', 'timestamp'])
 export class MetricEntity {
   @PrimaryGeneratedColumn()
   id: number;

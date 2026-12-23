@@ -121,12 +121,15 @@ export const apiComptes = {
     tous: (token) => appel("/users", { token }),
     changerRole: (id, role, token) => appel(`/users/${id}`, { methode: "PATCH", corps: { role }, token }),
     supprimer: (id, token) => appel(`/users/${id}`, { methode: "DELETE", token }),
-    modifierProfil: (corps, token) => appel("/users/me", { methode: "PATCH", corps, token }),
+    modifierProfil: (corps, token) => appel("/auth/me", { methode: "PATCH", corps, token }),
 };
 export const apiAlertes = {
     toutes: async (token) => completerServeurs(await appel("/alerts", { token }), token),
     acquitter: (id, token) => appel(`/alerts/${id}/acknowledge`, { methode: "PATCH", token }),
     resoudre: (id, token) => appel(`/alerts/${id}/resolve`, { methode: "PATCH", token }),
+};
+export const apiDashboard = {
+    resume: (plage, environnement, token) => appel(`/dashboard?range=${plage}${environnement ? `&environment=${environnement}` : ""}`, { token }),
 };
 export const apiMetriques = {
     // Moyenne CPU / RAM de la flotte (ou d'un environnement) sur une plage.

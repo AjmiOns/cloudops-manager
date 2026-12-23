@@ -11,6 +11,7 @@ import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
 import { ProjectModule } from './project/project.module.js';
 import { TeamModule } from './team/team.module.js';
 import { UserModule } from './user/user.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -37,6 +38,7 @@ import { UserModule } from './user/user.module.js';
     ProjectModule,
     TeamModule,
     UserModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

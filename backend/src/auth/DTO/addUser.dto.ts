@@ -1,6 +1,9 @@
 import { IsEmail, IsString, MinLength } from 'class-validator';
-
+import { Transform } from 'class-transformer';
 export class addUserDto {
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   @IsEmail()
   email: string;
 

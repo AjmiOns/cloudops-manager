@@ -6,44 +6,44 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class updateServerDto {
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   name?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   provider?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   region?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   cpu?: number;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   ram?: number;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   storage?: number;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   ip?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsIn(['running', 'stopped', 'maintenance', 'error'])
   status?: string;

@@ -35,23 +35,16 @@ function Anneau({ titre, parts }: any) {
   );
 }
 
-export default function StatsAvancees({ serveurs, alertes }: any) {
-  const somme = (f) => serveurs.reduce((t, s) => t + f(s), 0);
-  const moyenne = (cle) => {
-    const actifs = serveurs.filter((s) => s.lastMetric?.isUp);
-    return actifs.length ? Math.round(actifs.reduce((t, s) => t + s.lastMetric[cle], 0) / actifs.length) : 0;
-  };
+export default function StatsAvancees({ donnees }: any) {
+  const { capacity: c, servers, alerts, providers } = donnees;
   const chiffres = [
-    ["vCPU", somme((s) => s.cpu)],
-    ["Mémoire", `${somme((s) => s.ram)} Go`],
-    ["Stockage", `${somme((s) => s.storage)} Go`],
-    ["CPU moyen", `${moyenne("cpuUsage")} %`],
-    ["RAM moyenne", `${moyenne("ramUsage")} %`],
+    ["vCPU", c.cpu],
+    ["Mémoire", `${c.ram} Go`],
+    ["Stockage", `${c.storage} Go`],
+    ["CPU moyen", `${c.averageCpu} %`],
+    ["RAM moyenne", `${c.averageRam} %`],
   ];
-  const compte = (liste, cle, valeur) => liste.filter((x) => x[cle] === valeur).length;
   const couleurs = ["#0b7a75", "#4a5fc1", "#c98a0b", "#b53636", "#7b4fa3", "#9aa7af"];
-  const fournisseurs = [...new Set<any>(serveurs.map((s) => s.provider))];
-  const ouvertes = alertes.filter((a) => a.status !== "resolved");
 
   return (
     <>
@@ -65,10 +58,10 @@ export default function StatsAvancees({ serveurs, alertes }: any) {
       </section>
       <div className="row g-4 mb-4">
         <Anneau titre="État des serveurs" parts={[["running", "En marche", "#2e8b5c"], ["maintenance", "Maintenance", "#c98a0b"], ["stopped", "Arrêtés", "#9aa7af"], ["error", "En erreur", "#b53636"]]
-          .map(([cle, libelle, couleur]) => ({ libelle, couleur, valeur: compte(serveurs, "status", cle) }))} />
+          .map(([cle, libelle, couleur]) => ({ libelle, couleur, valeur: servers[cle] }))} />
         <Anneau titre="Alertes ouvertes par gravité" parts={[["critical", "Critiques", "#b53636"], ["warning", "Avertissements", "#c98a0b"], ["info", "Infos", "#4a5fc1"]]
-          .map(([cle, libelle, couleur]) => ({ libelle, couleur, valeur: compte(ouvertes, "severity", cle) }))} />
-        <Anneau titre="Serveurs par fournisseur" parts={fournisseurs.map((f, i) => ({ libelle: f, couleur: couleurs[i % couleurs.length], valeur: compte(serveurs, "provider", f) }))} />
+          .map(([cle, libelle, couleur]) => ({ libelle, couleur, valeur: alerts.openBySeverity[cle] }))} />
+        <Anneau titre="Serveurs par fournisseur" parts={providers.map((p, i) => ({ libelle: p.name, couleur: couleurs[i % couleurs.length], valeur: p.count }))} />
       </div>
     </>
   );

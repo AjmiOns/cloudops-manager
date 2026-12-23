@@ -6,9 +6,13 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { UserEntity } from './entities/user.entity.js';
 import { JwtStrategy } from './jwt.strategy.js';
-
+import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
   imports: [
+    ThrottlerModule.forRoot({
+      throttlers: [{ limit: 5, ttl: 60_000 }],
+      errorMessage: 'Trop de tentatives, réessayez dans une minute.',
+    }),
     TypeOrmModule.forFeature([UserEntity]),
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -23,4 +27,4 @@ import { JwtStrategy } from './jwt.strategy.js';
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
 })
-export class AuthModule {}
+export class AuthModule { }
