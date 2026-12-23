@@ -137,7 +137,7 @@ export default async function Serveurs({ searchParams }: any) {
                     </td>
                     <td className="font-monospace small">{s.ip}</td>
                     <td>
-                      <span className="etiquette-env">{LIBELLES_ENV[s.environment]}</span>
+                      {[...new Set<string>(s.environments.filter(Boolean))].map((e) => (<span key={e} className="etiquette-env me-1">{LIBELLES_ENV[e]}</span>))}
                     </td>
                     <td>
                       <BadgeStatut statut={s.status}/>
