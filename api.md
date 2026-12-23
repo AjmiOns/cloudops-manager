@@ -92,7 +92,7 @@ The backend enforces roles with guards. Hiding a button in the frontend is not s
 | Method and path | Roles | Success | Description |
 |---|---|---|---|
 | `POST /auth/signup` | public | 201 | Create an account |
-| `POST /auth/signin` | public | 200 | Return the access token |
+| `POST /auth/signin` | public | 200 | Return the access token and returns 429 after 5 attempts per minute for one email. |
 | `GET /auth/me` | all | 200 | Read my own profile |
 | `PATCH /auth/me` | all | 200 | Edit my own name and/or password |
 | `GET /servers` | all | 200 | List servers |
@@ -627,7 +627,6 @@ Errors: `400` validation, `401` no or invalid token.
 
 After a name change the access token still carries the old `fullName` until the next sign-in. The frontend re-signs its own session cookie with the new name.
 
----
 ### 5.33 `GET /auth/me`
 
 Any logged-in user (ADMIN, DEVOPS, VIEWER). Returns the caller's own profile, read from the database (not from the token).
@@ -651,6 +650,8 @@ Response `200`: the updated user object (§5.30).
 Errors: `400` validation, `401` no or invalid token.
 
 After a name change the access token still carries the old `fullName` until the next sign-in. The frontend re-signs its own session cookie with the new name.
+
+---
 
 ## 6. Shared values (must be identical in frontend and backend)
 
