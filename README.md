@@ -227,6 +227,7 @@ cloudops-manager/
 │       ├── alert-rule/       entity only (endpoints to come)
 │       ├── application/      entity only
 │       ├── project/          entity only
+│       ├── dashboard/        entity only
 │       ├── team/             entity only
 │       ├── environment/      entity only
 │       └── main.ts           global ValidationPipe, port 3001
