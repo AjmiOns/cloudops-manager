@@ -6,7 +6,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class addEnvironmentDto {
   @IsString()
   @IsNotEmpty()
@@ -16,7 +16,7 @@ export class addEnvironmentDto {
   @IsIn(['dev', 'staging', 'prod'])
   type: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   projectId: number;

@@ -1,9 +1,9 @@
-import { IsOptional, IsString, MinLength } from 'class-validator';
-
+import { IsString, MinLength } from 'class-validator';
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class updateProfileDto {
-  @IsOptional() @IsString() @MinLength(2)
+  @IsOptionalNotNull() @IsString() @MinLength(2)
   fullName?: string;
 
-  @IsOptional() @IsString() @MinLength(8)
+  @IsOptionalNotNull() @IsString() @MinLength(8)
   password?: string;
 }

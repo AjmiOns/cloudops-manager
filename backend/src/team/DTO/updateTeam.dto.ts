@@ -2,18 +2,17 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Min,
 } from 'class-validator';
-
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class updateTeamDto {
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   name?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsArray()
   @IsInt({ each: true })
   @Min(1, { each: true })

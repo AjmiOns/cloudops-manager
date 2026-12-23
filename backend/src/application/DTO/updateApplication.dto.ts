@@ -2,33 +2,32 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Min,
 } from 'class-validator';
-
+import { IsOptionalNotNull } from '../../common/is-optional-not-null.js';
 export class updateApplicationDto {
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   name?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
   version?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsString()
   @IsIn(['running', 'stopped', 'maintenance', 'error'])
   status?: string;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   environmentId?: number;
 
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsInt()
   @Min(1)
   serverId?: number;
