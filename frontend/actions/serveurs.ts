@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiServeurs } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
-import { entierPositif, texte, valeursDe } from "@/lib/formulaires";
+import { entierPositif, echecVers, texte, valeursDe } from "@/lib/formulaires";
 import { STATUTS_SERVEUR } from "@/lib/types";
 const CHAMPS = ["name", "provider", "region", "ip", "cpu", "ram", "storage", "status", "projectId"];
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
@@ -67,7 +67,7 @@ export async function supprimerServeur(formData) {
     catch (e) {
         if (!(e instanceof ApiError))
             throw e;
-        console.error("Suppression refusée :", e.message);
+        echecVers("/serveurs", e.message);
     }
     revalidatePath("/", "layout");
 }
