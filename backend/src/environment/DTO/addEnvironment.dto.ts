@@ -1,3 +1,4 @@
+import { Max } from 'class-validator';
 import {
   IsIn,
   IsInt,
@@ -19,5 +20,6 @@ export class addEnvironmentDto {
   @IsOptionalNotNull()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   projectId: number;
 }

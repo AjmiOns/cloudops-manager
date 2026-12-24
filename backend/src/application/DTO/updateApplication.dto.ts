@@ -1,3 +1,4 @@
+import { Max } from 'class-validator';
 import {
   IsIn,
   IsInt,
@@ -25,10 +26,12 @@ export class updateApplicationDto {
   @IsOptionalNotNull()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   environmentId?: number;
 
   @IsOptionalNotNull()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   serverId?: number;
 }

@@ -1,3 +1,4 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -28,7 +28,7 @@ export class AlertRuleController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return await this.alertRuleService.findOne(id);
   }
 
@@ -39,7 +39,7 @@ export class AlertRuleController {
 
   @Patch(':id')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() changes: updateAlertRuleDto,
   ) {
     return await this.alertRuleService.update(id, changes);
@@ -48,7 +48,7 @@ export class AlertRuleController {
   @Delete(':id')
   @HttpCode(204)
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Query('force') force: string,
   ) {
     await this.alertRuleService.remove(id, force === 'true');

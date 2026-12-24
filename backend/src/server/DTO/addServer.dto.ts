@@ -1,3 +1,5 @@
+import { Max } from 'class-validator';
+import { IsIP } from 'class-validator';
 import {
   IsIn,
   IsInt,
@@ -22,18 +24,22 @@ export class addServerDto {
 
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   cpu: number;
 
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   ram: number;
 
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   storage: number;
 
   @IsString()
   @IsNotEmpty()
+  @IsIP()
   ip: string;
 
   @IsString()
@@ -43,5 +49,6 @@ export class addServerDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   projectId: number;
 }

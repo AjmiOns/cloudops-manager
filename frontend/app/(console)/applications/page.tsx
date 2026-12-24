@@ -2,6 +2,7 @@ import Link from "next/link";
 import { supprimerApplication } from "@/actions/applications";
 import ApiHorsService from "@/components/ApiHorsService";
 import BadgeStatut from "@/components/BadgeStatut";
+import BandeauErreur from "@/components/BandeauErreur";
 import BoutonConfirmer from "@/components/BoutonConfirmer";
 import EnTetePage from "@/components/EnTetePage";
 import { ApiError, apiApplications } from "@/lib/api";
@@ -12,7 +13,7 @@ export const metadata = { title: "Applications" };
 const LIBELLES_STATUT: any = { running: "En marche", stopped: "Arrêté", deploying: "Déploiement", failed: "Échec" };
 export default async function Applications({ searchParams }: any) {
     const session = await requireUser();
-    const { q, serveur, env, statut } = await searchParams;
+    const { erreur, q, serveur, env, statut } = await searchParams;
     let applications;
     try {
         applications = await apiApplications.toutes(session.apiToken);
@@ -29,7 +30,7 @@ export default async function Applications({ searchParams }: any) {
     if (serveur)
         liste = liste.filter((a) => a.server?.name === serveur);
     if (env)
-        liste = liste.filter((a) => a.server?.environment === env);
+        liste = liste.filter((a) => a.environment?.type === env);
     if (statut)
         liste = liste.filter((a) => a.status === statut);
     liste = liste.toSorted((a, b) => a.name.localeCompare(b.name));
@@ -38,6 +39,8 @@ export default async function Applications({ searchParams }: any) {
       <EnTetePage titre="Applications" description="Les applications installées sur vos serveurs : version, environnement et statut." actions={peutEcrire && (<Link href="/applications/ajout" className="btn btn-primary">
               Ajouter une application
             </Link>)}/>
+
+      <BandeauErreur message={erreur}/>
 
       <div className="card card-body mb-4">
         <form className="row g-2 align-items-end">

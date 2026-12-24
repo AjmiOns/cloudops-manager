@@ -1,3 +1,4 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -28,7 +28,7 @@ export class EnvironmentController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return await this.environmentService.findOne(id);
   }
 
@@ -41,7 +41,7 @@ export class EnvironmentController {
   @Patch(':id')
   @UseGuards(JwtAdminGuard)
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() changes: updateEnvironmentDto,
   ) {
     return await this.environmentService.update(id, changes);
@@ -51,7 +51,7 @@ export class EnvironmentController {
   @HttpCode(204)
   @UseGuards(JwtAdminGuard)
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Query('force') force: string,
   ) {
     await this.environmentService.remove(id, force === 'true');

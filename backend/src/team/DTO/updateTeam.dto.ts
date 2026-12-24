@@ -1,3 +1,4 @@
+import { Max } from 'class-validator';
 import {
   IsArray,
   IsInt,
@@ -16,5 +17,6 @@ export class updateTeamDto {
   @IsArray()
   @IsInt({ each: true })
   @Min(1, { each: true })
+  @Max(2147483647, { each: true })
   memberIds?: number[];
 }

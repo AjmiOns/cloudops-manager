@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ApplicationEntity } from './entities/application.entity.js';
@@ -53,6 +57,8 @@ export class ApplicationService {
       throw new NotFoundException(`Le serveur ${dto.serverId} n'existe pas.`);
     }
 
+    await this.checkSameProject(environment.id, server.id);
+
     const applicationCreated = this.applicationRepo.create({
       name: dto.name,
       version: dto.version,
@@ -100,6 +106,13 @@ export class ApplicationService {
       application.server = server;
     }
 
+    if (dto.environmentId !== undefined || dto.serverId !== undefined) {
+      await this.checkSameProject(
+        application.environment.id,
+        application.server.id,
+      );
+    }
+
     await this.applicationRepo.save(application);
     return this.buildView(application);
   }
@@ -110,6 +123,23 @@ export class ApplicationService {
       throw new NotFoundException(`L'application ${id} n'existe pas.`);
     }
     await this.applicationRepo.delete({ id });
+  }
+
+  // Un serveur rattaché à un projet n'accepte que les environnements de ce projet
+  private async checkSameProject(environmentId: number, serverId: number) {
+    const environment = await this.environmentRepo.findOne({
+      where: { id: environmentId },
+      relations: { project: true },
+    });
+    const server = await this.serverRepo.findOne({
+      where: { id: serverId },
+      relations: { project: true },
+    });
+    if (server?.project && environment?.project?.id !== server.project.id) {
+      throw new BadRequestException(
+        "L'environnement et le serveur doivent appartenir au même projet.",
+      );
+    }
   }
 
   private buildView(application: ApplicationEntity) {

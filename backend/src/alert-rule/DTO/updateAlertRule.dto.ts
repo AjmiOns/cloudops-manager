@@ -27,5 +27,6 @@ export class updateAlertRuleDto {
   @IsOptionalNotNull()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   serverId?: number;
 }

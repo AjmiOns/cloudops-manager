@@ -1,3 +1,4 @@
+import { Max } from 'class-validator';
 import {
   IsInt,
   IsNotEmpty,
@@ -20,5 +21,6 @@ export class updateProjectDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(2147483647)
   teamId?: number;
 }

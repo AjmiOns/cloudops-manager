@@ -51,7 +51,7 @@ export async function connexion(prevState, formData) {
     }
     // "suite" = page demandée avant la redirection vers /login (posée par proxy.ts).
     const suite = String(formData.get("suite") ?? "");
-    const suiteValide = suite.startsWith("/") && !suite.startsWith("//");
+    const suiteValide = suite.startsWith("/") && !suite.startsWith("//") && !suite.includes("\\");
     redirect(suiteValide ? suite : "/");
 }
 export async function deconnexion() {

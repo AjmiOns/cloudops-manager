@@ -1,8 +1,8 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Controller,
   Get,
   Param,
-  ParseIntPipe,
   Patch,
   UseGuards,
 } from '@nestjs/common';
@@ -22,13 +22,13 @@ export class AlertController {
 
   @Patch(':id/acknowledge')
   @UseGuards(JwtDevopsGuard)
-  async acknowledge(@Param('id', ParseIntPipe) id: number) {
+  async acknowledge(@Param('id', ParseIdPipe) id: number) {
     return await this.alertService.acknowledge(id);
   }
 
   @Patch(':id/resolve')
   @UseGuards(JwtDevopsGuard)
-  async resolve(@Param('id', ParseIntPipe) id: number) {
+  async resolve(@Param('id', ParseIdPipe) id: number) {
     return await this.alertService.resolve(id);
   }
 }

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiSeuils } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
-import { texte, valeursDe } from "@/lib/formulaires";
+import { echecVers, texte, valeursDe } from "@/lib/formulaires";
 import { GRAVITES, METRIQUES } from "@/lib/types";
 const CHAMPS = ["metricType", "threshold", "severity", "serverId"];
 function valider(v) {
@@ -53,7 +53,7 @@ export async function supprimerSeuil(formData) {
     catch (e) {
         if (!(e instanceof ApiError))
             throw e;
-        console.error("Suppression refusée :", e.message);
+        echecVers("/seuils", e.message);
     }
     revalidatePath("/seuils");
 }

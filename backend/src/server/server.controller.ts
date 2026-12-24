@@ -1,3 +1,4 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -32,13 +32,13 @@ export class ServerController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return await this.serverService.findOne(id);
   }
 
   @Get(':id/metrics')
   async metrics(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Query('range') range: string,
   ) {
     return await this.metricService.findByServer(id, range);
@@ -53,7 +53,7 @@ export class ServerController {
   @Patch(':id')
   @UseGuards(JwtDevopsGuard)
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() changes: updateServerDto,
   ) {
     return await this.serverService.update(id, changes);
@@ -63,7 +63,7 @@ export class ServerController {
   @HttpCode(204)
   @UseGuards(JwtDevopsGuard)
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Query('force') force: string,
   ) {
     await this.serverService.remove(id, force === 'true');
