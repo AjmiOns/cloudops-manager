@@ -29,7 +29,7 @@ export default async function Applications({ searchParams }: any) {
     if (serveur)
         liste = liste.filter((a) => a.server?.name === serveur);
     if (env)
-        liste = liste.filter((a) => a.server?.environment === env);
+        liste = liste.filter((a) => a.environment?.type === env);
     if (statut)
         liste = liste.filter((a) => a.status === statut);
     liste = liste.toSorted((a, b) => a.name.localeCompare(b.name));
