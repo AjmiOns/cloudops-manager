@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiApplications } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
-import { entierPositif, texte, valeursDe } from "@/lib/formulaires";
+import { echecVers, entierPositif, texte, valeursDe } from "@/lib/formulaires";
 import { STATUTS_APPLICATION } from "@/lib/types";
 const CHAMPS = ["name", "version", "status", "serverId", "environmentId"];
 function valider(v) {
@@ -55,7 +55,7 @@ export async function supprimerApplication(formData) {
     catch (e) {
         if (!(e instanceof ApiError))
             throw e;
-        console.error("Suppression refusée :", e.message);
+        echecVers("/applications", e.message);
     }
     revalidatePath("/", "layout");
 }

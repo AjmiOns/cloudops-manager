@@ -54,7 +54,7 @@ export const apiAuth = {
 // Adaptation au back-end : les pages gardent leurs formats, les conversions se font ici.
 // Un serveur n'a pas d'environnement côté API : on le déduit de ses applications ("none" sinon).
 const avecEnv = (s) => ({ ...s, environment: s.applications?.find((a) => a.environment)?.environment ?? "none", environments: (s.applications ?? []).map((a) => a.environment) });
-// L'API n'accepte ni environment, ni projectId = null sur un serveur.
+// L'environnement d'un serveur est déduit de ses applications : l'API ne le stocke pas.
 const corpsServeur = ({ environment, ...reste }) => reste;
 // Statuts d'application : l'interface dit deploying/failed, l'API dit maintenance/error.
 const VERS_API = { deploying: "maintenance", failed: "error" };

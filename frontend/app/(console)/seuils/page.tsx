@@ -2,14 +2,16 @@ import Link from "next/link";
 import { supprimerSeuil } from "@/actions/seuils";
 import ApiHorsService from "@/components/ApiHorsService";
 import BadgeStatut from "@/components/BadgeStatut";
+import BandeauErreur from "@/components/BandeauErreur";
 import BoutonConfirmer from "@/components/BoutonConfirmer";
 import EnTetePage from "@/components/EnTetePage";
 import { ApiError, apiSeuils } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import { LIBELLES_METRIQUES } from "@/lib/types";
 export const metadata = { title: "Seuils d'alerte" };
-export default async function Seuils() {
+export default async function Seuils({ searchParams }: any) {
     const session = await requireRole("admin", "devops");
+    const { erreur } = await searchParams;
     let seuils;
     try {
         seuils = await apiSeuils.tous(session.apiToken);
@@ -23,6 +25,8 @@ export default async function Seuils() {
       <EnTetePage titre="Seuils d'alerte" description="Quand une mesure dépasse un seuil, une alerte est créée avec la gravité choisie." actions={<Link href="/seuils/ajout" className="btn btn-primary">
             Ajouter un seuil
           </Link>}/>
+
+      <BandeauErreur message={erreur}/>
 
       {seuils.length === 0 ? (<p className="text-secondary">Aucun seuil configuré : aucune alerte ne sera créée.</p>) : (<div className="card">
           <div className="table-responsive">
