@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 const BASE = process.env.API_URL ?? "http://localhost:3001";
 export class ApiError extends Error {
     status;
@@ -33,6 +34,10 @@ async function appel(chemin, { methode = "GET", corps, token }: any = {}) {
         donnees = texte;
     }
     if (!reponse.ok) {
+        // 401 avec un jeton : l'API ne reconnaît plus la session (jeton expiré ou compte supprimé).
+        // Sans jeton (connexion), un 401 veut juste dire « mauvais mot de passe » : on laisse passer.
+        if (reponse.status === 401 && token)
+            redirect("/session-expiree");
         // NestJS renvoie { statusCode, message, error } ; message peut être un tableau.
         const corpsErreur = donnees;
         const brut = corpsErreur?.message ?? corpsErreur?.error ?? reponse.statusText;
