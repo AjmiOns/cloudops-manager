@@ -42,16 +42,22 @@ Compose, ready to run on a VM.
   edit and delete.
 - **Monitoring**: per-server CPU/RAM history (`1h` / `6h` / `24h`), fleet average filtered by environment, availability per server.
   Metrics are generated every 15 s (`METRICS_INTERVAL_MS`) and deleted after 7 days.
-  A scheduled NestJS job (`@nestjs/schedule`) inserts one metric per server per minute; `isUp` is false when the server is stopped or in
+  A scheduled NestJS job (`@nestjs/schedule`) inserts one metric per server on every tick; each value drifts gradually from the previous
+  measure (at most 8 points per step, always between 0 and 100) so the charts stay readable. `isUp` is false when the server is stopped or in
   error.
 - **Alerts**: incident history filtered by severity and status. Acknowledge, then resolve; the sidebar counter follows. The scheduled job
-  creates an alert whenever a metric exceeds a rule's threshold.
+  creates an alert whenever a metric exceeds a rule's threshold, and keeps a single open alert per rule while the value stays above it.
+- **Projects, teams and environments**: projects with their team, environments (dev, staging, prod) and a name/environment filter. Teams
+  can be created, renamed and deleted, and members added or removed. Admin only.
+- **Applications**: applications installed on a server, with version, environment and status. An application's environment must belong to
+  the same project as its server. Admins and devops can create, edit and delete.
+- **Alert thresholds**: CPU or memory threshold per server with a severity (`info`, `warning`, `critical`). Admins and devops.
+- **Users and profile**: every user can edit their own name and password; admins list users, change roles and delete accounts.
 - **Console shell**: responsive sidebar, breadcrumb, alerts bell and user menu.
-- **Containerized**: PostgreSQL + backend + frontend via Docker Compose.
+- **Containerized**: PostgreSQL (persistent volume) + backend + frontend + nginx via Docker Compose.
 - **Accessibility**: labelled form fields, visible focus, announced errors, status never conveyed by colour alone and reduced-motion support.
 
-PAll nine domain entities now have backend endpoints (see [api.md](api.md)). On the frontend, the Projects, Applications, Alert
-thresholds and Users screens are still to come — Séance 6 (routes and role checks already in place) — see the [roadmap](#roadmap).
+All nine domain entities have backend endpoints (see [api.md](api.md)) and a screen on the frontend.
 
 ## Tech stack
 
@@ -61,7 +67,7 @@ thresholds and Users screens are still to come — Séance 6 (routes and role ch
 | Backend | NestJS 12, TypeORM, JWT (`@nestjs/jwt` + `passport-jwt`), `@nestjs/schedule` (cron), `class-validator` (DTOs) |
 | Database | PostgreSQL 16 |
 | Deploy | Docker, Docker Compose |
-| Testing | Vitest (configured; specs to be added) |
+| Testing | Vitest: 24 backend unit tests (login, roles, alerts, metrics, id limits, same-project rule) |
 
 ## Getting started
 
@@ -87,7 +93,7 @@ Open <http://localhost:3000>. The database starts empty, so the **first account 
 2. Sign up with an email and a password (at least 8 characters).
 3. Sign in with the same account.
 
-Subsequent signups get the **VIEWER** role — an ADMIN can change a role later (user-management screen to come).
+Subsequent signups get the **VIEWER** role — an ADMIN can change a role later from the **Utilisateurs** page.
 
 ### Local development (hot reload, no Docker for the apps)
 
@@ -215,36 +221,43 @@ sequenceDiagram
 cloudops-manager/
 ├── README.md          this file
 ├── api.md             the shared API contract (front ↔ back)
-├── docker-compose.yml full stack: db + backend + frontend
+├── docker-compose.yml full stack: db + backend + frontend + nginx
+├── infra/             nginx configuration and Terraform (AWS)
+├── scripts/           seed.mjs (demo data)
 ├── backend/           NestJS + TypeORM + PostgreSQL
 │   ├── Dockerfile
 │   ├── docker-compose.yml   PostgreSQL only (local dev)
 │   └── src/
-│       ├── auth/             signup, signin, JWT strategy, guards
+│       ├── auth/             signup, signin, profile (/auth/me), JWT strategy
+│       ├── jwt-auth-guard/   JwtAuthGuard (valid token)
+│       ├── jwt-devops/       JwtDevopsGuard (devops or admin)
+│       ├── jwt-admin/        JwtAdminGuard (admin only)
+│       ├── user/             list users, change role, delete (admin)
+│       ├── team/             teams and members
+│       ├── project/          projects (with their team)
+│       ├── environment/      environments of a project
 │       ├── server/           CRUD + metrics route + view builder
-│       ├── metric/           average + cron (random metrics)
-│       ├── alert/            history, acknowledge/resolve, threshold creation
-│       ├── alert-rule/       entity only (endpoints to come)
-│       ├── application/      entity only
-│       ├── project/          entity only
-│       ├── dashboard/        entity only
-│       ├── team/             entity only
-│       ├── environment/      entity only
+│       ├── application/      applications (environment + server)
+│       ├── metric/           history, fleet average, scheduled generator, 7-day cleanup
+│       ├── alert-rule/       alert thresholds
+│       ├── alert/            history, acknowledge/resolve, alert creation
+│       ├── dashboard/        GET /dashboard summary
+│       ├── common/           ParseIdPipe (id limits)
 │       └── main.ts           global ValidationPipe, port 3001
 └── frontend/          Next.js App Router
     ├── Dockerfile
-    ├── app/           (auth) login/inscription, (console) dashboard, serveurs, monitoring, alertes…
-    ├── actions/       Server Actions: auth, alertes, serveurs
+    ├── app/           (auth) login/inscription, (console) dashboard, projets, equipes, serveurs, applications, monitoring, alertes, seuils, utilisateurs, profil
+    ├── actions/       Server Actions: auth, profil, serveurs, applications, projets, equipes, seuils, alertes, utilisateurs
     ├── components/    shell, charts, badges, forms
     ├── lib/           api, auth, jwt, roles, navigation, types, format
-    ├── proxy.js       route protection
+    ├── proxy.ts       route protection
     └── scripts/       mock-api.mjs (frontend-only development)
 ```
 
 Conventions:
 
 - Server Components by default; `"use client"` only where state or effects are required.
-- One API client (`frontend/lib/api.js`) with one object per resource; a single `ApiError` type normalises backend error payloads.
+- One API client (`frontend/lib/api.ts`) with one object per resource; a single `ApiError` type normalises backend error payloads.
 - Filters live in the URL (search params), so every view can be bookmarked and shared.
 - Mutations are Server Actions that revalidate the layout, so counters stay in sync.
 - Backend: one feature folder per module (module, controller, service, entities, DTO), `@InjectRepository` + plain repository methods, French error messages, all the secrets from `.env`.
@@ -295,7 +308,11 @@ Every entity of the cahier now has endpoints — nothing is left "to define". De
 
 - The session is a JWT signed with `JWT_SECRET`, stored in an **httpOnly**, `SameSite=Lax` cookie: it is invisible to browser JavaScript.
 - The API token and secrets stay on the server and are never exposed to client code.
-- The post-login redirect only accepts same-site relative paths, which prevents open redirects.
+- The post-login redirect only accepts same-site relative paths (no `//` and no `\`), which prevents open redirects.
+- When the API answers `401` to a request carrying a token (expired token or deleted account), the session cookie is cleared and the user is
+  sent back to `/login`.
+- Ids in URLs and in request bodies are bounded to the PostgreSQL integer range, and server IPs are validated; invalid values get a `400`,
+  never a `500`.
 - Route protection and role checks are applied both in the proxy and in each page or action. **The API remains the source of truth for
   authorization** and enforces the same rules with guards.
 - Passwords are hashed with **bcrypt** on the backend, never stored in clear, never returned in a response.
@@ -308,11 +325,12 @@ Every entity of the cahier now has endpoints — nothing is left "to define". De
       cron-based metric generator and threshold-triggered alert creation
 - [x] Backend — applications, environments, alert rules, projects, teams, users (all 9 entities + role enum have endpoints)
 - [x] Frontend connected to the real NestJS API for auth, dashboard, servers, monitoring, alerts, profile
-- [ ] Create and edit forms for servers on the frontend (shared create/edit form with input preserved after a validation error)
-- [ ] Frontend screens — alert thresholds (`AlertRule`), applications, projects/teams/environments, users and roles (backend ready)
+- [x] Create and edit forms for servers on the frontend (shared create/edit form with input preserved after a validation error)
+- [x] Frontend screens — alert thresholds (`AlertRule`), applications, projects/teams/environments, users and roles
 - [ ] Deploy on a VM with Docker Compose
 - [ ] Remove the mock server (`frontend/scripts/mock-api.mjs`) once every screen is on the real API
-- [ ] Automated tests (unit and end-to-end)
+- [x] Backend unit tests (24)
+- [ ] End-to-end tests and frontend tests
 
 ## Contributing
 
