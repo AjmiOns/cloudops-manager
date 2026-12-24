@@ -1,3 +1,4 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Req,
   UseGuards,
@@ -33,14 +33,14 @@ export class UserController {
 
   @Get(':id')
   @UseGuards(JwtAdminGuard)
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return await this.userService.findOne(id);
   }
 
   @Patch(':id')
   @UseGuards(JwtAdminGuard)
   async updateRole(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() changes: updateRoleDto,
     @Req() request: AuthedRequest,
   ) {
@@ -51,7 +51,7 @@ export class UserController {
   @UseGuards(JwtAdminGuard)
   @HttpCode(204)
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Req() request: AuthedRequest,
   ) {
     await this.userService.remove(id, request.user.id);

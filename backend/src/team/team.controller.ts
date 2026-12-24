@@ -1,3 +1,4 @@
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 import {
   Body,
   Controller,
@@ -5,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   UseGuards,
@@ -27,7 +27,7 @@ export class TeamController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIdPipe) id: number) {
     return await this.teamService.findOne(id);
   }
 
@@ -40,7 +40,7 @@ export class TeamController {
   @Patch(':id')
   @UseGuards(JwtAdminGuard)
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() changes: updateTeamDto,
   ) {
     return await this.teamService.update(id, changes);
@@ -49,7 +49,7 @@ export class TeamController {
   @Delete(':id')
   @HttpCode(204)
   @UseGuards(JwtAdminGuard)
-  async remove(@Param('id', ParseIntPipe) id: number) {
+  async remove(@Param('id', ParseIdPipe) id: number) {
     await this.teamService.remove(id);
   }
 }
