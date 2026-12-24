@@ -1,3 +1,4 @@
+import { IsIP } from 'class-validator';
 import {
   IsIn,
   IsInt,
@@ -41,6 +42,7 @@ export class updateServerDto {
   @IsOptionalNotNull()
   @IsString()
   @IsNotEmpty()
+  @IsIP()
   ip?: string;
 
   @IsOptionalNotNull()
